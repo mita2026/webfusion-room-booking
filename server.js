@@ -1,220 +1,201 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>PU Room Booking System</title>
-  <style>
-    body { font-family: Arial, sans-serif; max-width: 950px; margin: 20px auto; padding: 0 15px; background: #f4f6f9; }
-    .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; }
-    input, select, button { padding: 8px; margin: 5px 0; border-radius: 4px; border: 1px solid #ccc; }
-    button { background: #0056b3; color: white; border: none; cursor: pointer; }
-    button:hover { background: #004494; }
-    .danger { background: #dc3545; }
-    .success { background: #28a745; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-    th { background-color: #f8f9fa; }
-    .hidden { display: none; }
-    .badge-approved { color: green; font-weight: bold; }
-    .badge-pending { color: #d97706; font-weight: bold; }
-  </style>
-</head>
-<body>
-  <h2>Presidency University - Room Booking System</h2>
+const express = require('express');
+const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const cors = require('cors');
+const path = require('path');
 
-  <!-- Auth Section -->
-  <div id="auth-section" class="card">
-    <h3>Login / Register</h3>
-    <input type="text" id="name" placeholder="Name (For Register)">
-    <input type="email" id="email" placeholder="Email (e.g. admin@pu.edu.bd)">
-    <input type="password" id="password" placeholder="Password (123456)">
-    <button onclick="login()">Login</button>
-    <button onclick="register()" class="success">Register as Student</button>
-    <p id="auth-msg" style="color:red;"></p>
-  </div>
+const app = express();
+app.use(express.json());
+app.use(cors());
+app.use(express.static(path.join(__dirname, 'public')));
 
-  <!-- Dashboard Section -->
-  <div id="dashboard" class="hidden">
-    <div class="card">
-      <strong id="welcome-text"></strong>
-      <button onclick="logout()" class="danger" style="float:right;">Logout</button>
-    </div>
+const JWT_SECRET = process.env.JWT_SECRET || 'webfusion_secret_key_2026';
+const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/webfusion_db';
 
-    <!-- User View -->
-    <div id="user-panel" class="hidden">
-      <div class="card">
-        <h3>Request a Room Booking</h3>
-        <select id="room-select"></select>
-        <input type="date" id="book-date" value="2026-12-06">
-        <input type="time" id="start-time" value="10:00">
-        <input type="time" id="end-time" value="11:00">
-        <button onclick="requestBooking()">Book Room</button>
-        <p id="book-msg" style="font-weight:bold;"></p>
-      </div>
+mongoose.connect(MONGO_URI)
+  .then(() => {
+    console.log('MongoDB Connected');
+    seedDatabase();
+  })
+  .catch(err => console.error('DB Error:', err));
 
-      <div class="card">
-        <h3>My Bookings</h3>
-        <table>
-          <thead><tr><th>Room</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
-          <tbody id="my-bookings-list"></tbody>
-        </table>
-      </div>
+const userSchema = new mongoose.Schema({
+  name: String,
+  email: { type: String, unique: true },
+  password: String,
+  role: { type: String, enum: ['user', 'admin'], default: 'user' }
+});
 
-      <div class="card">
-        <h3>All Booked Rooms & Schedule (Check Availability Before Booking)</h3>
-        <table>
-          <thead><tr><th>Room</th><th>Date</th><th>Time</th><th>Booked By</th><th>Status</th></tr></thead>
-          <tbody id="all-bookings-list"></tbody>
-        </table>
-      </div>
-    </div>
+const roomSchema = new mongoose.Schema({
+  name: String,
+  type: { type: String, enum: ['Classroom', 'Lab', 'Seminar'] },
+  capacity: Number
+});
 
-    <!-- Admin View -->
-    <div id="admin-panel" class="hidden card">
-      <h3>Admin Panel - Manage All Requests (RBAC Secured)</h3>
-      <table>
-        <thead><tr><th>User</th><th>Room</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
-        <tbody id="admin-bookings-list"></tbody>
-      </table>
-    </div>
-  </div>
+const bookingSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  userName: String,
+  roomId: { type: mongoose.Schema.Types.ObjectId, ref: 'Room' },
+  roomName: String,
+  date: String,
+  startTime: String,
+  endTime: String,
+  status: { type: String, enum: ['Pending', 'Approved', 'Rejected'], default: 'Pending' }
+});
 
-  <script>
-    let token = localStorage.getItem('token');
-    let currentUser = JSON.parse(localStorage.getItem('user'));
+const User = mongoose.model('User', userSchema);
+const Room = mongoose.model('Room', roomSchema);
+const Booking = mongoose.model('Booking', bookingSchema);
 
-    if (token && currentUser) showDashboard();
+async function seedDatabase() {
+  try {
+    const userCount = await User.countDocuments();
+    if (userCount > 0) return;
 
-    async function register() {
-      const name = document.getElementById('name').value;
-      const email = document.getElementById('email').value;
-      const password = document.getElementById('password').value;
-      const res = await fetch('/api/register', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password })
+    const hashedPassword = await bcrypt.hash('123456', 10);
+
+    const users = await User.insertMany([
+      { name: 'Admin Staff', email: 'admin@pu.edu.bd', password: hashedPassword, role: 'admin' },
+      { name: 'Rahim Student', email: 'rahim@pu.edu.bd', password: hashedPassword, role: 'user' },
+      { name: 'Karim Club', email: 'karim@pu.edu.bd', password: hashedPassword, role: 'user' }
+    ]);
+
+    const rooms = await Room.insertMany([
+      { name: 'Room 101', type: 'Classroom', capacity: 50 },
+      { name: 'Room 102', type: 'Classroom', capacity: 50 },
+      { name: 'Room 201', type: 'Classroom', capacity: 60 },
+      { name: 'Room 202', type: 'Classroom', capacity: 60 },
+      { name: 'CSE Lab 1', type: 'Lab', capacity: 40 },
+      { name: 'CSE Lab 2', type: 'Lab', capacity: 40 },
+      { name: 'Networking Lab', type: 'Lab', capacity: 35 },
+      { name: 'AI & Robotics Lab', type: 'Lab', capacity: 30 },
+      { name: 'Auditorium 401', type: 'Seminar', capacity: 150 },
+      { name: 'Mini Seminar Hall', type: 'Seminar', capacity: 80 }
+    ]);
+
+    const bookingsData = [];
+    for (let i = 0; i < 15; i++) {
+      const selectedUser = users[(i % 2) + 1];
+      bookingsData.push({
+        userId: selectedUser._id,
+        userName: selectedUser.name,
+        roomId: rooms[i % 10]._id,
+        roomName: rooms[i % 10].name,
+        date: '2026-12-05',
+        startTime: `${10 + (i % 5)}:00`,
+        endTime: `${11 + (i % 5)}:00`,
+        status: i % 2 === 0 ? 'Approved' : 'Pending'
       });
-      const data = await res.json();
-      alert(data.message);
     }
+    await Booking.insertMany(bookingsData);
+    console.log('Seed data inserted successfully!');
+  } catch (err) {
+    console.error('Seed Error:', err);
+  }
+}
 
-    async function login() {
-      const email = document.getElementById('email').value;
-      const password = document.getElementById('password').value;
-      const res = await fetch('/api/login', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        token = data.token; currentUser = data.user;
-        localStorage.setItem('token', token);
-        localStorage.setItem('user', JSON.stringify(currentUser));
-        showDashboard();
-      } else {
-        document.getElementById('auth-msg').innerText = data.message;
-      }
-    }
+const authenticate = (req, res, next) => {
+  const authHeader = req.headers.authorization;
+  const token = authHeader && authHeader.split(' ')[1];
+  if (!token) return res.status(401).json({ message: 'Unauthorized: No token' });
+  try {
+    req.user = jwt.verify(token, JWT_SECRET);
+    next();
+  } catch {
+    res.status(401).json({ message: 'Invalid Token' });
+  }
+};
 
-    function logout() {
-      localStorage.clear(); location.reload();
-    }
+const isAdmin = (req, res, next) => {
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({ message: 'Access Denied: Admins Only (RBAC)' });
+  }
+  next();
+};
 
-    async function showDashboard() {
-      document.getElementById('auth-section').classList.add('hidden');
-      document.getElementById('dashboard').classList.remove('hidden');
-      document.getElementById('welcome-text').innerText = `Logged in as: ${currentUser.name} (${currentUser.role.toUpperCase()})`;
+app.post('/api/register', async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
+    const hashedPassword = await bcrypt.hash(password, 10);
+    await User.create({ name, email, password: hashedPassword, role: 'user' });
+    res.json({ message: 'Registration successful! Now click Login.' });
+  } catch (err) {
+    res.status(400).json({ message: 'Email already exists' });
+  }
+});
 
-      if (currentUser.role === 'admin') {
-        document.getElementById('admin-panel').classList.remove('hidden');
-        loadAdminBookings();
-      } else {
-        document.getElementById('user-panel').classList.remove('hidden');
-        loadRooms();
-        loadMyBookings();
-        loadAllBookedSlots();
-      }
-    }
+app.post('/api/login', async (req, res) => {
+  const { email, password } = req.body;
+  const user = await User.findOne({ email });
+  if (!user || !(await bcrypt.compare(password, user.password))) {
+    return res.status(401).json({ message: 'Invalid credentials' });
+  }
+  const token = jwt.sign({ id: user._id, name: user.name, role: user.role }, JWT_SECRET, { expiresIn: '1d' });
+  res.json({ token, user: { id: user._id, name: user.name, role: user.role } });
+});
 
-    async function loadRooms() {
-      const res = await fetch('/api/rooms');
-      const rooms = await res.json();
-      document.getElementById('room-select').innerHTML = rooms.map(r => 
-        `<option value="${r._id}">${r.name} (${r.type} - Cap: ${r.capacity})</option>`
-      ).join('');
-    }
+app.get('/api/rooms', async (req, res) => {
+  const rooms = await Room.find();
+  res.json(rooms);
+});
 
-    async function requestBooking() {
-      const roomId = document.getElementById('room-select').value;
-      const date = document.getElementById('book-date').value;
-      const startTime = document.getElementById('start-time').value;
-      const endTime = document.getElementById('end-time').value;
+// পাবলিক রুট: গেস্ট ও ইউজার সবাই লগইন ছাড়াই বুকিং শিডিউল দেখতে পারবে
+app.get('/api/public-bookings', async (req, res) => {
+  const bookings = await Booking.find({ status: { $ne: 'Rejected' } }).select('roomName date startTime endTime status userName');
+  res.json(bookings);
+});
 
-      const res = await fetch('/api/bookings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify({ roomId, date, startTime, endTime })
-      });
-      const data = await res.json();
-      const msgEl = document.getElementById('book-msg');
-      msgEl.style.color = res.ok ? 'green' : 'red';
-      msgEl.innerText = data.message;
-      if (res.ok) {
-        loadMyBookings();
-        loadAllBookedSlots();
-      }
-    }
+app.post('/api/bookings', authenticate, async (req, res) => {
+  const { roomId, date, startTime, endTime } = req.body;
+  if (startTime >= endTime) return res.status(400).json({ message: 'End time must be after start time' });
 
-    async function loadMyBookings() {
-      const res = await fetch('/api/my-bookings', { headers: { 'Authorization': `Bearer ${token}` } });
-      const bookings = await res.json();
-      document.getElementById('my-bookings-list').innerHTML = bookings.map(b => `
-        <tr>
-          <td>${b.roomName}</td><td>${b.date}</td><td>${b.startTime} - ${b.endTime}</td>
-          <td class="${b.status === 'Approved' ? 'badge-approved' : 'badge-pending'}">${b.status}</td>
-          <td><button class="danger" onclick="cancelBooking('${b._id}')">Cancel</button></td>
-        </tr>
-      `).join('');
-    }
+  const overlap = await Booking.findOne({
+    roomId,
+    date,
+    status: { $ne: 'Rejected' },
+    $or: [
+      { startTime: { $lt: endTime }, endTime: { $gt: startTime } }
+    ]
+  });
 
-    async function loadAllBookedSlots() {
-      const res = await fetch('/api/public-bookings', { headers: { 'Authorization': `Bearer ${token}` } });
-      const bookings = await res.json();
-      document.getElementById('all-bookings-list').innerHTML = bookings.map(b => `
-        <tr>
-          <td>${b.roomName}</td><td>${b.date}</td><td>${b.startTime} - ${b.endTime}</td><td>${b.userName}</td>
-          <td class="${b.status === 'Approved' ? 'badge-approved' : 'badge-pending'}">${b.status}</td>
-        </tr>
-      `).join('');
-    }
+  if (overlap) {
+    return res.status(409).json({ message: 'Clash Detected! This room is already booked for this slot.' });
+  }
 
-    async function cancelBooking(id) {
-      await fetch(`/api/bookings/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
-      loadMyBookings();
-      loadAllBookedSlots();
-    }
+  const room = await Room.findById(roomId);
+  const booking = await Booking.create({
+    userId: req.user.id,
+    userName: req.user.name,
+    roomId,
+    roomName: room.name,
+    date,
+    startTime,
+    endTime
+  });
+  res.json({ message: 'Booking requested successfully!', booking });
+});
 
-    async function loadAdminBookings() {
-      const res = await fetch('/api/admin/bookings', { headers: { 'Authorization': `Bearer ${token}` } });
-      const bookings = await res.json();
-      document.getElementById('admin-bookings-list').innerHTML = bookings.map(b => `
-        <tr>
-          <td>${b.userName}</td><td>${b.roomName}</td><td>${b.date}</td><td>${b.startTime} - ${b.endTime}</td><td>${b.status}</td>
-          <td>
-            <button class="success" onclick="updateStatus('${b._id}', 'Approved')">Approve</button>
-            <button class="danger" onclick="updateStatus('${b._id}', 'Rejected')">Reject</button>
-          </td>
-        </tr>
-      `).join('');
-    }
+app.get('/api/my-bookings', authenticate, async (req, res) => {
+  const bookings = await Booking.find({ userId: req.user.id });
+  res.json(bookings);
+});
 
-    async function updateStatus(id, status) {
-      await fetch(`/api/admin/bookings/${id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify({ status })
-      });
-      loadAdminBookings();
-    }
-  </script>
-</body>
-</html>
+app.delete('/api/bookings/:id', authenticate, async (req, res) => {
+  await Booking.findOneAndDelete({ _id: req.params.id, userId: req.user.id });
+  res.json({ message: 'Booking cancelled!' });
+});
+
+app.get('/api/admin/bookings', authenticate, isAdmin, async (req, res) => {
+  const bookings = await Booking.find();
+  res.json(bookings);
+});
+
+app.patch('/api/admin/bookings/:id', authenticate, isAdmin, async (req, res) => {
+  const { status } = req.body;
+  await Booking.findByIdAndUpdate(req.params.id, { status });
+  res.json({ message: `Booking ${status}!` });
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
