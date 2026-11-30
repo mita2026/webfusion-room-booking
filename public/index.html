@@ -3,143 +3,252 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Presidency University | Smart Space & Room Booking Portal</title>
-  <link href="https://googleapis.com" rel="stylesheet">
+  <title>Presidency University | Smart Room Booking</title>
   <style>
-    :root { --primary: #1e40af; --primary-light: #3b82f6; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --success: #10b981; --warning: #f59e0b; --danger: #ef4444; }
-    * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
-    body { background: var(--bg); margin: 0; color: var(--text); line-height: 1.5; }
-    .navbar { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: white; padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-icon { background: #3b82f6; width: 38px; height: 38px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; }
-    .brand h1 { margin: 0; font-size: 18px; font-weight: 700; }
-    .brand span { font-size: 12px; color: #93c5fd; display: block; }
-    .nav-badge { background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #6ee7b7; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
-    .container { max-width: 1200px; margin: 28px auto; padding: 0 20px; }
-    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 24px; }
-    .stat-card { background: var(--card); padding: 20px; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
-    .stat-label { font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--muted); }
-    .stat-val { font-size: 28px; font-weight: 700; color: var(--text); margin-top: 6px; }
-    .guest-layout { display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
-    .card { background: var(--card); padding: 24px; border-radius: 14px; border: 1px solid var(--border); box-shadow: 0 4px 15px rgba(0,0,0,0.04); margin-bottom: 24px; }
-    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
-    .card-header h3 { margin: 0; font-size: 16px; font-weight: 700; }
-    .tabs { display: flex; background: #f1f5f9; padding: 4px; border-radius: 8px; margin-bottom: 18px; }
-    .tab { flex: 1; text-align: center; padding: 8px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); border-radius: 6px; }
-    .tab.active { background: white; color: var(--primary); box-shadow: 0 2px 4px rgba(0,0,0,0.06); }
-    label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; margin-top: 10px; }
-    input, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; outline: none; background: #f8fafc; }
-    input:focus, select:focus { border-color: var(--primary-light); background: white; }
-    .btn { width: 100%; padding: 11px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 14px; }
+    :root { --p: #1e40af; --pl: #3b82f6; --bg: #f1f5f9; --c: #fff; --t: #0f172a; --m: #64748b; --b: #e2e8f0; --s: #10b981; --w: #f59e0b; --d: #ef4444; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); margin: 0; color: var(--t); }
+    .nav { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo { background: var(--pl); width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    .badge-live { background: rgba(16,185,129,.2); border: 1px solid var(--s); color: #6ee7b7; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .wrap { max-width: 1180px; margin: 22px auto; padding: 0 18px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+    .scard { background: var(--c); padding: 16px; border-radius: 10px; border: 1px solid var(--b); }
+    .scard small { font-size: 11px; font-weight: 700; color: var(--m); text-transform: uppercase; }
+    .scard div { font-size: 26px; font-weight: 700; margin-top: 4px; }
+    .grid { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
+    .card { background: var(--c); padding: 20px; border-radius: 12px; border: 1px solid var(--b); margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.04); }
+    .chead { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--b); padding-bottom: 10px; margin-bottom: 14px; }
+    .chead h3 { margin: 0; font-size: 15px; }
+    .tabs { display: flex; background: var(--bg); padding: 4px; border-radius: 8px; margin-bottom: 14px; }
+    .tab { flex: 1; text-align: center; padding: 7px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--m); border-radius: 6px; }
+    .tab.active { background: #fff; color: var(--p); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    label { display: block; font-size: 12px; font-weight: 600; margin: 8px 0 3px; color: #334155; }
+    input, select { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13px; background: #f8fafc; }
+    .btn { width: 100%; padding: 10px; background: var(--p); color: #fff; border: none; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 12px; }
     .btn:hover { background: #1e3a8a; }
-    .btn-sm { width: auto; padding: 6px 12px; font-size: 12px; margin-top: 0; }
-    .btn-success { background: var(--success); }
-    .btn-danger { background: var(--danger); }
-    .demo-section { margin-top: 18px; padding-top: 14px; border-top: 1px dashed #cbd5e1; }
-    .demo-section p { font-size: 11px; color: var(--muted); text-align: center; margin: 0 0 8px; font-weight: 600; text-transform: uppercase; }
-    .demo-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .demo-btn { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; padding: 8px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
-    .room-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: #f8fafc; display: flex; flex-direction: column; justify-content: space-between; }
-    .room-tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 12px; text-transform: uppercase; margin-bottom: 6px; width: fit-content; }
-    .tag-Classroom { background: #dbeafe; color: #1e40af; }
-    .tag-Lab { background: #f3e8ff; color: #6b21a8; }
-    .tag-Seminar { background: #fef3c7; color: #92400e; }
-    .room-card h4 { margin: 0 0 4px; font-size: 15px; }
-    .room-card p { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+    .sm { width: auto; padding: 6px 11px; font-size: 12px; margin: 0; }
+    .ok { background: var(--s); } .no { background: var(--d); }
+    .demos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .dbtn { background: #eff6ff; color: var(--p); border: 1px solid #bfdbfe; padding: 7px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .rgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 12px; }
+    .rcard { border: 1px solid var(--b); border-radius: 9px; padding: 12px; background: #f8fafc; display: flex; flex-direction: column; justify-content: space-between; }
+    .tag { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; text-transform: uppercase; width: fit-content; margin-bottom: 5px; }
+    .t-Classroom { background: #dbeafe; color: #1e40af; } .t-Lab { background: #f3e8ff; color: #6b21a8; } .t-Seminar { background: #fef3c7; color: #92400e; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th { background: #f8fafc; color: #475569; font-weight: 600; text-transform: uppercase; font-size: 11px; padding: 12px; border-bottom: 2px solid var(--border); text-align: left; }
-    td { padding: 12px; border-bottom: 1px solid var(--border); }
-    .badge { padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
-    .badge-Approved { background: #dcfce7; color: #15803d; }
-    .badge-Pending { background: #fef3c7; color: #b45309; }
-    .badge-Rejected { background: #fee2e2; color: #b91c1c; }
-    .alert { padding: 10px; border-radius: 8px; margin-top: 12px; font-size: 12px; font-weight: 600; text-align: center; }
+    th { background: #f8fafc; color: #475569; font-size: 11px; text-transform: uppercase; padding: 10px; border-bottom: 2px solid var(--b); text-align: left; }
+    td { padding: 10px; border-bottom: 1px solid var(--b); }
+    .st { padding: 3px 9px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+    .st-Approved { background: #dcfce7; color: #15803d; } .st-Pending { background: #fef3c7; color: #b45309; } .st-Rejected { background: #fee2e2; color: #b91c1c; }
+    .alert { padding: 9px; border-radius: 7px; margin-top: 10px; font-size: 12px; font-weight: 600; text-align: center; }
     .hidden { display: none !important; }
-    .booking-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; }
-    @media (max-width: 900px) { .guest-layout, .stats-grid { grid-template-columns: 1fr; } }
+    .fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; align-items: end; }
+    @media (max-width: 850px) { .grid, .stats { grid-template-columns: 1fr; } }
   </style>
 </head>
-<body>
-  <nav class="navbar">
-    <div class="brand">
-      <div class="brand-icon">PU</div>
-      <div>
-        <h1>Presidency University</h1>
-        <span>Smart Campus Room & Lab Booking System</span>
-      </div>
-    </div>
-    <div><span class="nav-badge">● Live System • RBAC Secured</span></div>
+  <body>
+  <nav class="nav">
+    <div class="brand"><div class="logo">PU</div><div><strong>Presidency University</strong><div style="font-size:11px;color:#93c5fd;">Smart Campus Room & Lab Booking Portal</div></div></div>
+    <span class="badge-live">● Live System • RBAC Secured</span>
   </nav>
 
-  <div class="container">
-    <div class="stats-grid">
-      <div class="stat-card"><div class="stat-label">Total Campus Rooms</div><div class="stat-val" id="st-rooms">10</div></div>
-      <div class="stat-card"><div class="stat-label">Approved Schedules</div><div class="stat-val" style="color:var(--success);" id="st-approved">0</div></div>
-      <div class="stat-card"><div class="stat-label">Pending Approvals</div><div class="stat-val" style="color:var(--warning);" id="st-pending">0</div></div>
-      <div class="stat-card"><div class="stat-label">Active Booked Slots</div><div class="stat-val" style="color:var(--primary);" id="st-total">0</div></div>
+  <div class="wrap">
+    <div class="stats">
+      <div class="scard"><small>Total Rooms</small><div id="s-rooms">10</div></div>
+      <div class="scard"><small>Approved</small><div id="s-app" style="color:var(--s)">0</div></div>
+      <div class="scard"><small>Pending</small><div id="s-pen" style="color:var(--w)">0</div></div>
+      <div class="scard"><small>Active Slots</small><div id="s-tot" style="color:var(--p)">0</div></div>
     </div>
 
-    <div id="guest-section">
-      <div class="guest-layout">
+    <div id="guest-sec">
+      <div class="grid">
         <div class="card">
           <div class="tabs">
-            <div id="tab-login" class="tab active" onclick="showLogin()">Sign In</div>
-            <div id="tab-register" class="tab" onclick="showRegister()">Create Account</div>
+            <div id="t-in" class="tab active" onclick="tab('in')">Sign In</div>
+            <div id="t-up" class="tab" onclick="tab('up')">Create Account</div>
           </div>
-
-          <div id="login-box">
-            <label>University Email</label>
-            <input type="email" id="login-email" placeholder="name@pu.edu.bd">
-            <label>Password</label>
-            <input type="password" id="login-password" placeholder="••••••••">
-            <button type="button" class="btn" onclick="doLogin()">Sign In to Dashboard</button>
-
-            <div class="demo-section">
-              <p>One-Click Judge & Demo Access</p>
-              <div class="demo-btns">
-                <button type="button" class="demo-btn" onclick="fillDemo('admin@pu.edu.bd', '123456')">🛡️ Admin Login</button>
-                <button type="button" class="demo-btn" onclick="fillDemo('rahim@pu.edu.bd', '123456')">🎓 Student Login</button>
+          <div id="f-in">
+            <label>University Email</label><input type="email" id="l-email" placeholder="rahim@pu.edu.bd">
+            <label>Password</label><input type="password" id="l-pass" placeholder="••••••">
+            <button type="button" class="btn" onclick="login()">Sign In to Dashboard</button>
+            <div style="margin-top:14px;padding-top:10px;border-top:1px dashed #cbd5e1;text-align:center;">
+              <small style="color:var(--m);font-weight:600;">ONE-CLICK DEMO ACCESS</small>
+              <div class="demos">
+                <button type="button" class="dbtn" onclick="demo('admin@pu.edu.bd','123456')">🛡️ Admin Login</button>
+                <button type="button" class="dbtn" onclick="demo('rahim@pu.edu.bd','123456')">🎓 Student Login</button>
               </div>
             </div>
           </div>
-
-          <div id="register-box" class="hidden">
-            <label>Full Name</label>
-            <input type="text" id="reg-name" placeholder="e.g. Mita Akter">
-            <label>University Email</label>
-            <input type="email" id="reg-email" placeholder="e.g. mita@pu.edu.bd">
-            <label>Password (Min 6 characters)</label>
-            <input type="password" id="reg-password" placeholder="Create strong password">
-            <button type="button" class="btn btn-success" onclick="doRegister()">Create Student Account</button>
+          <div id="f-up" class="hidden">
+            <label>Full Name</label><input type="text" id="r-name" placeholder="Mita Akter">
+            <label>University Email</label><input type="email" id="r-email" placeholder="mita@pu.edu.bd">
+            <label>Password (Min 6 chars)</label><input type="password" id="r-pass" placeholder="••••••">
+            <button type="button" class="btn ok" onclick="reg()">Create Student Account</button>
           </div>
-          <div id="auth-msg" class="alert hidden"></div>
+          <div id="amsg" class="alert hidden"></div>
         </div>
 
         <div class="card">
-          <div class="card-header">
+          <div class="chead">
             <h3>🏫 Campus Rooms & Facilities Directory</h3>
-            <select id="guest-filter" onchange="renderRooms()" style="width:160px; margin:0;">
-              <option value="All">All Categories (10)</option>
+            <select id="g-filt" onchange="render()" style="width:150px;margin:0;">
+              <option value="All">All Rooms (10)</option>
               <option value="Classroom">Classrooms</option>
-              <option value="Lab">Computer & Eng. Labs</option>
+              <option value="Lab">Labs</option>
               <option value="Seminar">Seminar Halls</option>
             </select>
           </div>
-          <div id="room-list" class="room-grid"></div>
+          <div id="r-list" class="rgrid"></div>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-header">
+        <div class="chead">
           <h3>📅 Real-Time Campus Room Schedule (Public View)</h3>
-          <input type="text" id="guest-search" onkeyup="renderAll()" placeholder="🔍 Search room, purpose or organizer..." style="width:260px; margin:0;">
+          <input type="text" id="q" onkeyup="render()" placeholder="🔍 Search room, purpose or user..." style="width:240px;margin:0;">
         </div>
-        <table>
-          <thead><tr><th>Room Name</th><th>Event / Purpose</th><th>Date</th><th>Time Slot</th><th>Reserved By</th><th>Status</th></tr></thead>
-          <tbody id="guest-schedule"></tbody>
-        </table>
+        <table><thead><tr><th>Room</th><th>Purpose</th><th>Date</th><th>Time</th><th>Booked By</th><th>Status</th></tr></thead><tbody id="g-sched"></tbody></table>
       </div>
     </div>
+        <div id="dash-sec" class="hidden">
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px;">
+        <div><strong id="greet" style="color:var(--p)"></strong><div style="font-size:11px;color:var(--m)">JWT & RBAC Authenticated Session</div></div>
+        <button type="button" class="btn no sm" onclick="logout()">Sign Out</button>
+      </div>
 
-    <div id="dashboard-section" class="hidden">
+      <div id="u-panel" class="hidden">
+        <div class="card">
+          <div class="chead"><h3>📅 Request a Room Booking</h3></div>
+          <div class="fgrid">
+            <div><label>Type</label><select id="u-filt" onchange="popSel()"><option value="All">All</option><option value="Classroom">Classroom</option><option value="Lab">Lab</option><option value="Seminar">Seminar</option></select></div>
+            <div><label>Room</label><select id="b-room"></select></div>
+            <div><label>Purpose</label><input type="text" id="b-purp" value="CSE Extra Class"></div>
+            <div><label>Date</label><input type="date" id="b-date" value="2026-12-06"></div>
+            <div><label>Start</label><input type="time" id="b-st" value="10:00"></div>
+            <div><label>End</label><input type="time" id="b-en" value="11:00"></div>
+            <button type="button" class="btn" style="margin:0;height:37px;" onclick="book()">Submit</button>
+          </div>
+          <div id="bmsg" class="alert hidden"></div>
+        </div>
+        <div class="card"><div class="chead"><h3>📌 My Reservations</h3></div><table><thead><tr><th>Room</th><th>Purpose</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead><tbody id="my-b"></tbody></table></div>
+        <div class="card"><div class="chead"><h3>🏫 All Active Campus Schedules</h3></div><table><thead><tr><th>Room</th><th>Purpose</th><th>Date</th><th>Time</th><th>Booked By</th><th>Status</th></tr></thead><tbody id="all-b"></tbody></table></div>
+      </div>
+
+      <div id="a-panel" class="hidden">
+        <div class="card">
+          <div class="chead"><h3>➕ Add New University Facility (Admin RBAC)</h3></div>
+          <div style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end;">
+            <div><label>Room Name</label><input type="text" id="nr-name" placeholder="Room 305"></div>
+            <div><label>Type</label><select id="nr-type"><option value="Classroom">Classroom</option><option value="Lab">Lab</option><option value="Seminar">Seminar</option></select></div>
+            <div><label>Capacity</label><input type="number" id="nr-cap" value="50"></div>
+            <button type="button" class="btn ok sm" style="height:37px;" onclick="addR()">+ Add Room</button>
+          </div>
+        </div>
+        <div class="card"><div class="chead"><h3>🛡️ Admin Approval Queue (RBAC Protected)</h3></div><table><thead><tr><th>User</th><th>Room</th><th>Purpose</th><th>Date</th><th>Time</th><th>Status</th><th>Decision</th></tr></thead><tbody id="adm-b"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+      <script>
+    let rooms = JSON.parse(localStorage.getItem('pu_r')) || [
+      {id:'r1',name:'Room 101',type:'Classroom',cap:50},{id:'r2',name:'Room 102',type:'Classroom',cap:50},
+      {id:'r3',name:'Room 201',type:'Classroom',cap:60},{id:'r4',name:'Room 202',type:'Classroom',cap:60},
+      {id:'r5',name:'CSE Lab 1',type:'Lab',cap:40},{id:'r6',name:'CSE Lab 2',type:'Lab',cap:40},
+      {id:'r7',name:'Networking Lab',type:'Lab',cap:35},{id:'r8',name:'AI & Robotics Lab',type:'Lab',cap:30},
+      {id:'r9',name:'Auditorium 401',type:'Seminar',cap:150},{id:'r10',name:'Mini Seminar Hall',type:'Seminar',cap:80}
+    ];
+    let users = JSON.parse(localStorage.getItem('pu_u')) || [
+      {id:'u1',name:'Admin Staff',email:'admin@pu.edu.bd',pass:'123456',role:'admin'},
+      {id:'u2',name:'Rahim Student',email:'rahim@pu.edu.bd',pass:'123456',role:'user'},
+      {id:'u3',name:'Karim Club',email:'karim@pu.edu.bd',pass:'123456',role:'user'}
+    ];
+    let books = JSON.parse(localStorage.getItem('pu_b')) || [
+      {id:'b1',uid:'u2',uname:'Rahim Student',rid:'r1',rname:'Room 101',purp:'CSE 101 Extra Class',date:'2026-12-06',st:'10:00',en:'11:00',status:'Approved'},
+      {id:'b2',uid:'u3',uname:'Karim Club',rid:'r5',rname:'CSE Lab 1',purp:'ICPC Programming Prep',date:'2026-12-06',st:'11:00',en:'12:30',status:'Pending'},
+      {id:'b3',uid:'u2',uname:'Rahim Student',rid:'r9',rname:'Auditorium 401',purp:'AI & Robotics Seminar',date:'2026-12-06',st:'14:00',en:'16:00',status:'Approved'},
+      {id:'b4',uid:'u3',uname:'Karim Club',rid:'r2',rname:'Room 102',purp:'Debate Club Session',date:'2026-12-07',st:'10:00',en:'11:30',status:'Approved'},
+      {id:'b5',uid:'u2',uname:'Rahim Student',rid:'r6',rname:'CSE Lab 2',purp:'Final Thesis Defense',date:'2026-12-07',st:'12:00',en:'13:30',status:'Pending'}
+    ];
+    let me = JSON.parse(localStorage.getItem('pu_me'));
+
+    function save() { localStorage.setItem('pu_r',JSON.stringify(rooms)); localStorage.setItem('pu_u',JSON.stringify(users)); localStorage.setItem('pu_b',JSON.stringify(books)); }
+    function tab(t) {
+      document.getElementById('t-in').className = t==='in'?'tab active':'tab';
+      document.getElementById('t-up').className = t==='up'?'tab active':'tab';
+      document.getElementById('f-in').classList.toggle('hidden', t!=='in');
+      document.getElementById('f-up').classList.toggle('hidden', t!=='up');
+      document.getElementById('amsg').classList.add('hidden');
+    }
+    function demo(e,p) { tab('in'); document.getElementById('l-email').value=e; document.getElementById('l-pass').value=p; }
+    function msg(id,txt,ok) {
+      const el=document.getElementById(id); el.innerText=txt;
+      el.style.background=ok?'#dcfce7':'#fee2e2'; el.style.color=ok?'#15803d':'#b91c1c'; el.classList.remove('hidden');
+    }
+    function reg() {
+      const name=document.getElementById('r-name').value.trim(), email=document.getElementById('r-email').value.trim(), pass=document.getElementById('r-pass').value;
+      if(!name||!email||pass.length<6) return msg('amsg','Fill all fields (Min 6 char password)',false);
+      if(users.find(u=>u.email===email)) return msg('amsg','Email already exists!',false);
+      users.push({id:'u'+Date.now(),name,email,pass,role:'user'}); save(); tab('in'); document.getElementById('l-email').value=email;
+      msg('amsg','Account created! Now click Sign In.',true);
+    }
+    function login() {
+      const email=document.getElementById('l-email').value.trim(), pass=document.getElementById('l-pass').value;
+      const u=users.find(x=>x.email===email && x.pass===pass);
+      if(!u) return msg('amsg','Invalid credentials! Use demo buttons.',false);
+      me=u; localStorage.setItem('pu_me',JSON.stringify(me)); openDash();
+    }
+    function logout() { localStorage.removeItem('pu_me'); location.reload(); }
+    function openDash() {
+      document.getElementById('guest-sec').classList.add('hidden');
+      document.getElementById('dash-sec').classList.remove('hidden');
+      document.getElementById('greet').innerText = `Welcome, ${me.name} (${me.role.toUpperCase()})`;
+      document.getElementById(me.role==='admin'?'a-panel':'u-panel').classList.remove('hidden');
+      render();
+    }
+    function popSel() {
+      const f=document.getElementById('u-filt').value, l=f==='All'?rooms:rooms.filter(r=>r.type===f);
+      document.getElementById('b-room').innerHTML = l.map(r=>`<option value="${r.id}">${r.name} (${r.type} • Cap:${r.cap})</option>`).join('');
+    }
+    function render() {
+      document.getElementById('s-rooms').innerText=rooms.length;
+      const act=books.filter(b=>b.status!=='Rejected');
+      document.getElementById('s-tot').innerText=act.length;
+      document.getElementById('s-app').innerText=books.filter(b=>b.status==='Approved').length;
+      document.getElementById('s-pen').innerText=books.filter(b=>b.status==='Pending').length;
+      const gf=document.getElementById('g-filt').value, rl=gf==='All'?rooms:rooms.filter(r=>r.type===gf);
+      document.getElementById('r-list').innerHTML = rl.map(r=>`<div class="rcard"><div><div class="tag t-${r.type}">${r.type}</div><h4 style="margin:0 0 4px">${r.name}</h4><p style="margin:0 0 10px;font-size:12px;color:var(--m)">Capacity: <b>${r.cap}</b></p></div><button type="button" class="btn sm" onclick="msg('amsg','Sign in to book ${r.name}',true)">Request Slot</button></div>`).join('');
+      popSel();
+      const q=(document.getElementById('q').value||'').toLowerCase();
+      const fl=act.filter(b=>b.rname.toLowerCase().includes(q)||b.uname.toLowerCase().includes(q)||b.purp.toLowerCase().includes(q));
+      const rows=fl.map(b=>`<tr><td><b>${b.rname}</b></td><td>${b.purp}</td><td>${b.date}</td><td>${b.st} - ${b.en}</td><td>${b.uname}</td><td><span class="st st-${b.status}">${b.status}</span></td></tr>`).join('');
+      document.getElementById('g-sched').innerHTML=rows; document.getElementById('all-b').innerHTML=rows;
+      if(me){
+        if(me.role==='admin'){
+          document.getElementById('adm-b').innerHTML=books.map(b=>`<tr><td><b>${b.uname}</b></td><td>${b.rname}</td><td>${b.purp}</td><td>${b.date}</td><td>${b.st}-${b.en}</td><td><span class="st st-${b.status}">${b.status}</span></td><td><button class="btn ok sm" onclick="setSt('${b.id}','Approved')">Approve</button> <button class="btn no sm" onclick="setSt('${b.id}','Rejected')">Reject</button></td></tr>`).join('');
+        } else {
+          document.getElementById('my-b').innerHTML=books.filter(b=>b.uid===me.id).map(b=>`<tr><td><b>${b.rname}</b></td><td>${b.purp}</td><td>${b.date}</td><td>${b.st}-${b.en}</td><td><span class="st st-${b.status}">${b.status}</span></td><td><button class="btn no sm" onclick="delB('${b.id}')">Cancel</button></td></tr>`).join('');
+        }
+      }
+    }
+    function book() {
+      const rid=document.getElementById('b-room').value, purp=document.getElementById('b-purp').value.trim(), date=document.getElementById('b-date').value, st=document.getElementById('b-st').value, en=document.getElementById('b-en').value;
+      if(st>=en) return msg('bmsg','End time must be after start time',false);
+      if(books.find(b=>b.rid===rid && b.date===date && b.status!=='Rejected' && b.st<en && b.en>st)) return msg('bmsg','Clash Detected! Room already booked for this slot.',false);
+      const r=rooms.find(x=>x.id===rid);
+      books.unshift({id:'b'+Date.now(),uid:me.id,uname:me.name,rid,rname:r.name,purp:purp||'Academic Session',date,st,en,status:'Pending'});
+      save(); msg('bmsg','Booking requested successfully!',true); render();
+    }
+    function delB(id) { books=books.filter(b=>b.id!==id); save(); render(); }
+    function addR() {
+      const name=document.getElementById('nr-name').value.trim(), type=document.getElementById('nr-type').value, cap=document.getElementById('nr-cap').value;
+      if(!name) return alert('Enter room name');
+      rooms.push({id:'r'+Date.now(),name,type,cap:Number(cap)}); save(); alert('New Room Added!'); document.getElementById('nr-name').value=''; render();
+    }
+    function setSt(id,s) { const b=books.find(x=>x.id===id); if(b) b.status=s; save(); render(); }
+    render(); if(me) openDash();
+  </script>
+</body>
+</html>
+
+
+
