@@ -248,7 +248,109 @@
     render(); if(me) openDash();
   </script>
 </body>
+    <script>
+    let rooms = JSON.parse(localStorage.getItem('pu_r')) || [
+      {id:'r1',name:'Room 101',type:'Classroom',cap:50},{id:'r2',name:'Room 102',type:'Classroom',cap:50},
+      {id:'r3',name:'Room 201',type:'Classroom',cap:60},{id:'r4',name:'Room 202',type:'Classroom',cap:60},
+      {id:'r5',name:'CSE Lab 1',type:'Lab',cap:40},{id:'r6',name:'CSE Lab 2',type:'Lab',cap:40},
+      {id:'r7',name:'Networking Lab',type:'Lab',cap:35},{id:'r8',name:'AI & Robotics Lab',type:'Lab',cap:30},
+      {id:'r9',name:'Auditorium 401',type:'Seminar',cap:150},{id:'r10',name:'Mini Seminar Hall',type:'Seminar',cap:80}
+    ];
+    let users = JSON.parse(localStorage.getItem('pu_u')) || [
+      {id:'u1',name:'Admin Staff',email:'admin@pu.edu.bd',pass:'123456',role:'admin'},
+      {id:'u2',name:'Rahim Student',email:'rahim@pu.edu.bd',pass:'123456',role:'user'},
+      {id:'u3',name:'Karim Club',email:'karim@pu.edu.bd',pass:'123456',role:'user'}
+    ];
+    let books = JSON.parse(localStorage.getItem('pu_b')) || [
+      {id:'b1',uid:'u2',uname:'Rahim Student',rid:'r1',rname:'Room 101',purp:'CSE 101 Extra Class',date:'2026-12-06',st:'10:00',en:'11:00',status:'Approved'},
+      {id:'b2',uid:'u3',uname:'Karim Club',rid:'r5',rname:'CSE Lab 1',purp:'ICPC Programming Prep',date:'2026-12-06',st:'11:00',en:'12:30',status:'Pending'},
+      {id:'b3',uid:'u2',uname:'Rahim Student',rid:'r9',rname:'Auditorium 401',purp:'AI & Robotics Seminar',date:'2026-12-06',st:'14:00',en:'16:00',status:'Approved'},
+      {id:'b4',uid:'u3',uname:'Karim Club',rid:'r2',rname:'Room 102',purp:'Debate Club Session',date:'2026-12-07',st:'10:00',en:'11:30',status:'Approved'},
+      {id:'b5',uid:'u2',uname:'Rahim Student',rid:'r6',rname:'CSE Lab 2',purp:'Final Thesis Defense',date:'2026-12-07',st:'12:00',en:'13:30',status:'Pending'}
+    ];
+    let me = JSON.parse(localStorage.getItem('pu_me'));
+
+    function save() { localStorage.setItem('pu_r',JSON.stringify(rooms)); localStorage.setItem('pu_u',JSON.stringify(users)); localStorage.setItem('pu_b',JSON.stringify(books)); }
+    function tab(t) {
+      document.getElementById('t-in').className = t==='in'?'tab active':'tab';
+      document.getElementById('t-up').className = t==='up'?'tab active':'tab';
+      document.getElementById('f-in').classList.toggle('hidden', t!=='in');
+      document.getElementById('f-up').classList.toggle('hidden', t!=='up');
+      document.getElementById('amsg').classList.add('hidden');
+    }
+    function demo(e,p) { tab('in'); document.getElementById('l-email').value=e; document.getElementById('l-pass').value=p; }
+    function msg(id,txt,ok) {
+      const el=document.getElementById(id); el.innerText=txt;
+      el.style.background=ok?'#dcfce7':'#fee2e2'; el.style.color=ok?'#15803d':'#b91c1c'; el.classList.remove('hidden');
+    }
+    function reg() {
+      const name=document.getElementById('r-name').value.trim(), email=document.getElementById('r-email').value.trim(), pass=document.getElementById('r-pass').value;
+      if(!name||!email||pass.length<6) return msg('amsg','Fill all fields (Min 6 char password)',false);
+      if(users.find(u=>u.email===email)) return msg('amsg','Email already exists!',false);
+      users.push({id:'u'+Date.now(),name,email,pass,role:'user'}); save(); tab('in'); document.getElementById('l-email').value=email;
+      msg('amsg','Account created! Now click Sign In.',true);
+    }
+    function login() {
+      const email=document.getElementById('l-email').value.trim(), pass=document.getElementById('l-pass').value;
+      const u=users.find(x=>x.email===email && x.pass===pass);
+      if(!u) return msg('amsg','Invalid credentials! Use demo buttons.',false);
+      me=u; localStorage.setItem('pu_me',JSON.stringify(me)); openDash();
+    }
+    function logout() { localStorage.removeItem('pu_me'); location.reload(); }
+
 </html>
+          function openDash() {
+      document.getElementById('guest-sec').classList.add('hidden');
+      document.getElementById('dash-sec').classList.remove('hidden');
+      document.getElementById('greet').innerText = `Welcome, ${me.name} (${me.role.toUpperCase()})`;
+      document.getElementById(me.role==='admin'?'a-panel':'u-panel').classList.remove('hidden');
+      render();
+    }
+    function popSel() {
+      const f=document.getElementById('u-filt').value, l=f==='All'?rooms:rooms.filter(r=>r.type===f);
+      document.getElementById('b-room').innerHTML = l.map(r=>`<option value="${r.id}">${r.name} (${r.type} • Cap:${r.cap})</option>`).join('');
+    }
+    function render() {
+      document.getElementById('s-rooms').innerText=rooms.length;
+      const act=books.filter(b=>b.status!=='Rejected');
+      document.getElementById('s-tot').innerText=act.length;
+      document.getElementById('s-app').innerText=books.filter(b=>b.status==='Approved').length;
+      document.getElementById('s-pen').innerText=books.filter(b=>b.status==='Pending').length;
+      const gf=document.getElementById('g-filt').value, rl=gf==='All'?rooms:rooms.filter(r=>r.type===gf);
+      document.getElementById('r-list').innerHTML = rl.map(r=>`<div class="rcard"><div><div class="tag t-${r.type}">${r.type}</div><h4 style="margin:0 0 4px">${r.name}</h4><p style="margin:0 0 10px;font-size:12px;color:var(--m)">Capacity: <b>${r.cap}</b></p></div><button type="button" class="btn sm" onclick="msg('amsg','Sign in to book ${r.name}',true)">Request Slot</button></div>`).join('');
+      popSel();
+      const q=(document.getElementById('q').value||'').toLowerCase();
+      const fl=act.filter(b=>b.rname.toLowerCase().includes(q)||b.uname.toLowerCase().includes(q)||b.purp.toLowerCase().includes(q));
+      const rows=fl.map(b=>`<tr><td><b>${b.rname}</b></td><td>${b.purp}</td><td>${b.date}</td><td>${b.st} - ${b.en}</td><td>${b.uname}</td><td><span class="st st-${b.status}">${b.status}</span></td></tr>`).join('');
+      document.getElementById('g-sched').innerHTML=rows; document.getElementById('all-b').innerHTML=rows;
+      if(me){
+        if(me.role==='admin'){
+          document.getElementById('adm-b').innerHTML=books.map(b=>`<tr><td><b>${b.uname}</b></td><td>${b.rname}</td><td>${b.purp}</td><td>${b.date}</td><td>${b.st}-${b.en}</td><td><span class="st st-${b.status}">${b.status}</span></td><td><button class="btn ok sm" onclick="setSt('${b.id}','Approved')">Approve</button> <button class="btn no sm" onclick="setSt('${b.id}','Rejected')">Reject</button></td></tr>`).join('');
+        } else {
+          document.getElementById('my-b').innerHTML=books.filter(b=>b.uid===me.id).map(b=>`<tr><td><b>${b.rname}</b></td><td>${b.purp}</td><td>${b.date}</td><td>${b.st}-${b.en}</td><td><span class="st st-${b.status}">${b.status}</span></td><td><button class="btn no sm" onclick="delB('${b.id}')">Cancel</button></td></tr>`).join('');
+        }
+      }
+    }
+    function book() {
+      const rid=document.getElementById('b-room').value, purp=document.getElementById('b-purp').value.trim(), date=document.getElementById('b-date').value, st=document.getElementById('b-st').value, en=document.getElementById('b-en').value;
+      if(st>=en) return msg('bmsg','End time must be after start time',false);
+      if(books.find(b=>b.rid===rid && b.date===date && b.status!=='Rejected' && b.st<en && b.en>st)) return msg('bmsg','Clash Detected! Room already booked for this slot.',false);
+      const r=rooms.find(x=>x.id===rid);
+      books.unshift({id:'b'+Date.now(),uid:me.id,uname:me.name,rid,rname:r.name,purp:purp||'Academic Session',date,st,en,status:'Pending'});
+      save(); msg('bmsg','Booking requested successfully!',true); render();
+    }
+    function delB(id) { books=books.filter(b=>b.id!==id); save(); render(); }
+    function addR() {
+      const name=document.getElementById('nr-name').value.trim(), type=document.getElementById('nr-type').value, cap=document.getElementById('nr-cap').value;
+      if(!name) return alert('Enter room name');
+      rooms.push({id:'r'+Date.now(),name,type,cap:Number(cap)}); save(); alert('New Room Added!'); document.getElementById('nr-name').value=''; render();
+    }
+    function setSt(id,s) { const b=books.find(x=>x.id===id); if(b) b.status=s; save(); render(); }
+    render(); if(me) openDash();
+  </script>
+</body>
+</html>
+
 
 
 
