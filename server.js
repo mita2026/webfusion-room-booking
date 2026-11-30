@@ -14,9 +14,9 @@ const JWT_SECRET = process.env.JWT_SECRET || 'webfusion_secret_key_2026';
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/webfusion_db';
 
 mongoose.connect(MONGO_URI)
-  .then(() => {
+  .then(async () => {
     console.log('MongoDB Connected');
-    seedDatabase();
+    await seedDatabase();
   })
   .catch(err => console.error('DB Error:', err));
 
@@ -24,12 +24,12 @@ const userSchema = new mongoose.Schema({
   name: String,
   email: { type: String, unique: true },
   password: String,
-  role: { type: String, enum: ['user', 'admin'], default: 'user' }
+  role: { type: String, default: 'user' }
 });
 
 const roomSchema = new mongoose.Schema({
   name: String,
-  type: { type: String, enum: ['Classroom', 'Lab', 'Seminar'] },
+  type: String,
   capacity: Number
 });
 
@@ -42,7 +42,7 @@ const bookingSchema = new mongoose.Schema({
   date: String,
   startTime: String,
   endTime: String,
-  status: { type: String, enum: ['Pending', 'Approved', 'Rejected'], default: 'Pending' }
+  status: { type: String, default: 'Pending' }
 });
 
 const User = mongoose.model('User', userSchema);
@@ -79,36 +79,49 @@ async function seedDatabase() {
 
     const bookingCount = await Booking.countDocuments();
     if (bookingCount === 0) {
-      const allUsers = await User.find({ role: 'user' });
-      const allRooms = await Room.find();
-      const purposes = ['CSE Extra Class', 'Programming Contest Prep', 'Robotics Workshop', 'Club General Meeting', 'Thesis Defense'];
-      const bookingsData = [];
-      for (let i = 0; i < 15; i++) {
-        const u = allUsers[i % allUsers.length];
-        const r = allRooms[i % allRooms.length];
-        bookingsData.push({
-          userId: u._id,
-          userName: u.name,
+      const student = await User.findOne({ role: 'user' });
+      const rooms = await Room.find();
+      const purposes = ['CSE Extra Class', 'Programming Contest', 'Robotics Workshop', 'Club Meeting', 'Thesis Defense'];
+      
+      let idx = 0;
+      for (const r of rooms) {
+        await Booking.create({
+          userId: student._id,
+          userName: student.name,
           roomId: r._id,
           roomName: r.name,
-          purpose: purposes[i % purposes.length],
+          purpose: purposes.at(idx % 5),
           date: '2026-12-06',
-          startTime: `${10 + (i % 5)}:00`,
-          endTime: `${11 + (i % 5)}:00`,
-          status: i % 2 === 0 ? 'Approved' : 'Pending'
+          startTime: '10:00',
+          endTime: '11:00',
+          status: idx % 2 === 0 ? 'Approved' : 'Pending'
+        });
+        idx++;
+      }
+      for (let j = 0; j < 5; j++) {
+        const r = rooms.at(j);
+        await Booking.create({
+          userId: student._id,
+          userName: 'Karim Club',
+          roomId: r._id,
+          roomName: r.name,
+          purpose: 'Seminar Prep',
+          date: '2026-12-07',
+          startTime: '14:00',
+          endTime: '15:00',
+          status: 'Approved'
         });
       }
-      await Booking.insertMany(bookingsData);
     }
-    console.log('Database verified & seeded!');
+    console.log('Seed verified successfully!');
   } catch (err) {
     console.error('Seed Error:', err);
   }
 }
 
 const authenticate = (req, res, next) => {
-  const authHeader = req.headers.authorization;
-  const token = authHeader && authHeader.split(' ');
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.replace('Bearer ', '').trim();
   if (!token) return res.status(401).json({ message: 'Unauthorized: No token' });
   try {
     req.user = jwt.verify(token, JWT_SECRET);
@@ -130,7 +143,7 @@ app.post('/api/register', async (req, res) => {
     const { name, email, password } = req.body;
     const hashedPassword = await bcrypt.hash(password, 10);
     await User.create({ name, email, password: hashedPassword, role: 'user' });
-    res.json({ message: 'Registration successful! Now click Login.' });
+    res.json({ message: 'Registration successful! Now click Sign In.' });
   } catch (err) {
     res.status(400).json({ message: 'Email already exists' });
   }
@@ -170,9 +183,8 @@ app.post('/api/bookings', authenticate, async (req, res) => {
     roomId,
     date,
     status: { $ne: 'Rejected' },
-    $or: [
-      { startTime: { $lt: endTime }, endTime: { $gt: startTime } }
-    ]
+    startTime: { $lt: endTime },
+    endTime: { $gt: startTime }
   });
 
   if (overlap) {
