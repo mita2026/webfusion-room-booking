@@ -27,12 +27,13 @@ let memRooms = [
   { _id: 'r9', name: 'Auditorium 401', type: 'Seminar', capacity: 150 },
   { _id: 'r10', name: 'Mini Seminar Hall', type: 'Seminar', capacity: 80 }
 ];
+
 let memBookings = [
-  { _id: 'b1', userId: 'u2', userName: 'Rahim Student', roomId: 'r1', roomName: 'Room 101', purpose: 'CSE Extra Class', date: '2026-12-06', startTime: '10:00', endTime: '11:00', status: 'Approved' },
-  { _id: 'b2', userId: 'u3', userName: 'Karim Club', roomId: 'r5', roomName: 'CSE Lab 1', purpose: 'Programming Contest', date: '2026-12-06', startTime: '11:00', endTime: '12:00', status: 'Pending' },
-  { _id: 'b3', userId: 'u2', userName: 'Rahim Student', roomId: 'r9', roomName: 'Auditorium 401', purpose: 'Robotics Seminar', date: '2026-12-06', startTime: '14:00', endTime: '15:00', status: 'Approved' },
-  { _id: 'b4', userId: 'u3', userName: 'Karim Club', roomId: 'r2', roomName: 'Room 102', purpose: 'Club Meeting', date: '2026-12-07', startTime: '10:00', endTime: '11:00', status: 'Approved' },
-  { _id: 'b5', userId: 'u2', userName: 'Rahim Student', roomId: 'r6', roomName: 'CSE Lab 2', purpose: 'Thesis Defense', date: '2026-12-07', startTime: '12:00', endTime: '13:00', status: 'Pending' }
+  { _id: 'b1', userId: 'u2', userName: 'Rahim Student', roomId: 'r1', roomName: 'Room 101', purpose: 'CSE 101 Extra Class', date: '2026-12-06', startTime: '10:00', endTime: '11:00', status: 'Approved' },
+  { _id: 'b2', userId: 'u3', userName: 'Karim Club', roomId: 'r5', roomName: 'CSE Lab 1', purpose: 'ICPC Programming Prep', date: '2026-12-06', startTime: '11:00', endTime: '12:30', status: 'Pending' },
+  { _id: 'b3', userId: 'u2', userName: 'Rahim Student', roomId: 'r9', roomName: 'Auditorium 401', purpose: 'AI & Robotics Seminar', date: '2026-12-06', startTime: '14:00', endTime: '16:00', status: 'Approved' },
+  { _id: 'b4', userId: 'u3', userName: 'Karim Club', roomId: 'r2', roomName: 'Room 102', purpose: 'Debate Club Session', date: '2026-12-07', startTime: '10:00', endTime: '11:30', status: 'Approved' },
+  { _id: 'b5', userId: 'u2', userName: 'Rahim Student', roomId: 'r6', roomName: 'CSE Lab 2', purpose: 'Final Thesis Defense', date: '2026-12-07', startTime: '12:00', endTime: '13:30', status: 'Pending' }
 ];
 
 async function initMemoryUsers() {
@@ -56,18 +57,11 @@ const Booking = mongoose.model('Booking', bookingSchema);
 if (MONGO_URI) {
   mongoose.connect(MONGO_URI, { serverSelectionTimeoutMS: 5000 })
     .then(async () => {
-      console.log('MongoDB Connected');
-      const rCount = await Room.countDocuments();
-      if (rCount === 0) await Room.insertMany(memRooms.map(({ _id, ...rest }) => rest));
-      const uCount = await User.countDocuments();
-      if (uCount === 0) await User.insertMany(memUsers.map(({ _id, ...rest }) => rest));
-      const bCount = await Booking.countDocuments();
-      if (bCount === 0) await Booking.insertMany(memBookings.map(({ _id, ...rest }) => rest));
+      if (await Room.countDocuments() === 0) await Room.insertMany(memRooms.map(({ _id, ...rest }) => rest));
+      if (await User.countDocuments() === 0) await User.insertMany(memUsers.map(({ _id, ...rest }) => rest));
+      if (await Booking.countDocuments() === 0) await Booking.insertMany(memBookings.map(({ _id, ...rest }) => rest));
     })
-    .catch(() => {
-      console.log('Using Fast Fallback Database');
-      useMemoryDB = true;
-    });
+    .catch(() => { useMemoryDB = true; });
 } else {
   useMemoryDB = true;
 }
@@ -136,7 +130,7 @@ app.post('/api/bookings', authenticate, async (req, res) => {
   if (overlap) return res.status(409).json({ message: 'Clash Detected! Room already booked.' });
   const room = memRooms.find(r => r._id === roomId);
   const b = { _id: 'b' + Date.now(), userId: req.user.id, userName: req.user.name, roomId, roomName: room ? room.name : 'Room', purpose: purpose || 'Academic Session', date, startTime, endTime, status: 'Pending' };
-  memBookings.push(b);
+  memBookings.unshift(b);
   res.json({ message: 'Booking requested successfully!', booking: b });
 });
 
