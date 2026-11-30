@@ -5,168 +5,186 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PU Room Booking System</title>
   <style>
-    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%); min-height: 100vh; margin: 0; padding: 20px; color: #333; }
-    .container { max-width: 1100px; margin: 0 auto; }
-    .header-title { text-align: center; color: #1e3a8a; margin-bottom: 5px; }
-    .sub-title { text-align: center; color: #475569; margin-bottom: 25px; font-size: 14px; }
-
-    .guest-grid { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
-    .auth-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
-    .tabs { display: flex; border-bottom: 2px solid #e5e7eb; margin-bottom: 18px; }
-    .tab { flex: 1; text-align: center; padding: 9px; cursor: pointer; font-weight: 600; color: #6b7280; }
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { background: #e8f0fe; margin: 0; padding: 20px; color: #333; }
+    .container { max-width: 1050px; margin: 0 auto; }
+    h2 { text-align: center; color: #1e3a8a; margin-bottom: 5px; }
+    .sub { text-align: center; color: #555; margin-bottom: 20px; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
+    .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.08); margin-bottom: 20px; }
+    .tabs { display: flex; border-bottom: 2px solid #ddd; margin-bottom: 15px; }
+    .tab { flex: 1; text-align: center; padding: 8px; cursor: pointer; font-weight: bold; color: #666; }
     .tab.active { color: #1d4ed8; border-bottom: 3px solid #1d4ed8; }
-    
-    .form-group { margin-bottom: 14px; position: relative; }
-    .form-group label { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 600; color: #374151; }
-    input, select { width: 100%; padding: 9px 11px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; outline: none; }
-    input:focus, select:focus { border-color: #2563eb; }
-    .toggle-pass { position: absolute; right: 12px; top: 32px; cursor: pointer; font-size: 12px; color: #2563eb; user-select: none; }
-    
-    button { width: 100%; padding: 10px; background: #1d4ed8; color: white; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    input, select, button { width: 100%; padding: 9px; margin: 6px 0; border-radius: 5px; border: 1px solid #ccc; font-size: 14px; }
+    button { background: #1d4ed8; color: white; border: none; font-weight: bold; cursor: pointer; }
     button:hover { background: #1e40af; }
     .btn-sm { width: auto; padding: 6px 12px; font-size: 12px; }
     .danger { background: #dc2626; }
     .success { background: #16a34a; }
-
-    .demo-box { margin-top: 15px; padding-top: 12px; border-top: 1px dashed #d1d5db; text-align: center; }
-    .demo-box p { font-size: 12px; color: #6b7280; margin: 0 0 8px; }
-    .demo-btn { background: #f3f4f6; color: #1f2937; border: 1px solid #d1d5db; width: 48%; display: inline-block; font-size: 12px; padding: 6px; }
-    .demo-btn:hover { background: #e5e7eb; }
-
-    .alert { padding: 9px; border-radius: 6px; margin-top: 10px; font-size: 13px; text-align: center; display: none; }
-    .alert-error { background: #fee2e2; color: #b91c1c; border: 1px solid #f87171; }
-    .alert-success { background: #dcfce7; color: #15803d; border: 1px solid #4ade80; }
-
-    .room-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 12px; margin-top: 12px; }
-    .room-item { border: 1px solid #e2e8f0; padding: 12px; border-radius: 8px; background: #f8fafc; }
-    .room-item h4 { margin: 0 0 5px; color: #1e3a8a; font-size: 15px; }
-    .room-item p { margin: 0 0 8px; font-size: 12px; color: #475569; }
-
-    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px; }
-    .stat-card { background: white; padding: 15px; border-radius: 10px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border-top: 4px solid #1d4ed8; }
-    .stat-card h4 { margin: 0; font-size: 13px; color: #64748b; }
-    .stat-card p { margin: 6px 0 0; font-size: 22px; font-weight: bold; color: #1e293b; }
-
-    .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 20px; }
-    .grid-form { display: grid; grid-template-columns: 1fr 1.6fr 1.5fr 1.1fr 0.9fr 0.9fr auto; gap: 8px; align-items: end; }
-    .admin-room-form { display: grid; grid-template-columns: 2fr 1.5fr 1fr auto; gap: 10px; align-items: end; }
-    .filter-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { border: 1px solid #e5e7eb; padding: 9px; text-align: left; font-size: 13px; }
-    th { background-color: #f8fafc; color: #1e293b; }
+    .demo-btn { background: #f3f4f6; color: #222; border: 1px solid #ccc; width: 48%; display: inline-block; font-size: 12px; padding: 6px; }
+    .room-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; margin-top: 10px; }
+    .room-item { border: 1px solid #ddd; padding: 10px; border-radius: 6px; background: #f9fafb; }
+    .room-item h4 { margin: 0 0 4px; color: #1e3a8a; }
+    .room-item p { margin: 0 0 8px; font-size: 12px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+    .stat-box { background: white; padding: 12px; border-radius: 8px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-top: 4px solid #1d4ed8; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th { background: #f1f5f9; }
     .hidden { display: none !important; }
-    .badge-approved { color: #16a34a; font-weight: bold; }
-    .badge-pending { color: #d97706; font-weight: bold; }
-    .badge-rejected { color: #dc2626; font-weight: bold; }
-    @media (max-width: 900px) { .guest-grid, .grid-form, .stats-grid, .admin-room-form { grid-template-columns: 1fr; } }
+    .alert { padding: 8px; border-radius: 5px; margin-top: 8px; font-size: 13px; text-align: center; }
+    @media (max-width: 850px) { .grid, .stats { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <div class="container">
-    <h2 class="header-title">🏛️ Presidency University - Room Booking System</h2>
-    <p class="sub-title">Real-Time Classroom, Lab & Seminar Hall Availability Portal</p>
+    <h2>🏛️ Presidency University - Room Booking System</h2>
+    <p class="sub">Real-Time Classroom, Lab & Seminar Hall Availability Portal</p>
 
-    <!-- GUEST VIEW -->
+    <!-- GUEST SECTION -->
     <div id="guest-section">
-      <div class="guest-grid">
-        <div class="auth-card" id="auth-box">
+      <div class="grid">
+        <div class="card">
           <div class="tabs">
-            <div id="tab-login" class="tab active" onclick="switchTab('login')">Sign In</div>
-            <div id="tab-register" class="tab" onclick="switchTab('register')">Create Account</div>
+            <div id="tab-login" class="tab active" onclick="showLogin()">Sign In</div>
+            <div id="tab-register" class="tab" onclick="showRegister()">Create Account</div>
           </div>
 
-          <div id="login-form">
-            <div class="form-group">
-              <label>University Email</label>
-              <input type="email" id="login-email" placeholder="e.g. rahim@pu.edu.bd">
-            </div>
-            <div class="form-group">
-              <label>Password</label>
-              <input type="password" id="login-password" placeholder="Enter password">
-              <span class="toggle-pass" onclick="togglePass('login-password', this)">Show</span>
-            </div>
-            <button type="button" onclick="login()">Login to Book / Manage</button>
-
-            <div class="demo-box">
-              <p>Quick Demo Credentials (One-Click Fill):</p>
+          <div id="login-box">
+            <label>University Email</label>
+            <input type="email" id="login-email" placeholder="e.g. rahim@pu.edu.bd">
+            <label>Password</label>
+            <input type="password" id="login-password" placeholder="Enter password">
+            <button type="button" onclick="doLogin()">Login to Book / Manage</button>
+            <div style="margin-top:12px; text-align:center;">
+              <p style="font-size:12px; color:#666; margin:4px 0;">Quick Demo Fill:</p>
               <button type="button" class="demo-btn" onclick="fillDemo('admin@pu.edu.bd', '123456')">🔑 Admin Login</button>
               <button type="button" class="demo-btn" onclick="fillDemo('rahim@pu.edu.bd', '123456')">🎓 Student Login</button>
             </div>
           </div>
 
-          <div id="register-form" class="hidden">
-            <div class="form-group">
-              <label>Full Name</label>
-              <input type="text" id="reg-name" placeholder="e.g. Mita Akter">
-            </div>
-            <div class="form-group">
-              <label>University Email</label>
-              <input type="email" id="reg-email" placeholder="e.g. mita@pu.edu.bd">
-            </div>
-            <div class="form-group">
-              <label>Create Password (Min 6 chars)</label>
-              <input type="password" id="reg-password" placeholder="Minimum 6 characters">
-              <span class="toggle-pass" onclick="togglePass('reg-password', this)">Show</span>
-            </div>
-            <button type="button" class="success" onclick="register()">Register as Student</button>
+          <div id="register-box" class="hidden">
+            <label>Full Name</label>
+            <input type="text" id="reg-name" placeholder="e.g. Mita Akter">
+            <label>University Email</label>
+            <input type="email" id="reg-email" placeholder="e.g. mita@pu.edu.bd">
+            <label>Create Password (Min 6 chars)</label>
+            <input type="password" id="reg-password" placeholder="Minimum 6 characters">
+            <button type="button" class="success" onclick="doRegister()">Register as Student</button>
           </div>
-          <div id="auth-alert" class="alert"></div>
+          <p id="auth-msg" class="alert hidden"></p>
         </div>
 
         <div class="card">
-          <div class="filter-bar">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
             <h3 style="margin:0;">🏫 Available University Rooms (Guest View)</h3>
-            <select id="guest-type-filter" onchange="renderGuestRooms()" style="width:140px;">
+            <select id="guest-filter" onchange="renderRooms()" style="width:140px;">
               <option value="All">All Rooms</option>
               <option value="Classroom">Classrooms</option>
               <option value="Lab">Labs</option>
-              <option value="Seminar">Seminar Halls</option>
+              <option value="Seminar">Seminar</option>
             </select>
           </div>
-          <div id="guest-room-cards" class="room-cards"></div>
+          <div id="room-list" class="room-cards">Loading rooms...</div>
         </div>
       </div>
 
-      <div class="card" style="margin-top:20px;">
+      <div class="card">
         <h3>📅 Live Booked Schedule (Public View - Sign in to Request a Slot)</h3>
         <table>
           <thead><tr><th>Room</th><th>Purpose</th><th>Date</th><th>Time</th><th>Booked By</th><th>Status</th></tr></thead>
-          <tbody id="guest-bookings-list"></tbody>
+          <tbody id="guest-schedule"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- LOGGED-IN DASHBOARD -->
-    <div id="dashboard" class="hidden">
+    <!-- DASHBOARD SECTION -->
+    <div id="dashboard-section" class="hidden">
       <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-        <span id="welcome-text" style="font-size:16px; font-weight:bold; color:#1e3a8a;"></span>
-        <button type="button" onclick="logout()" class="danger btn-sm">Logout</button>
+        <strong id="user-greeting" style="color:#1e3a8a;"></strong>
+        <button type="button" class="danger btn-sm" onclick="doLogout()">Logout</button>
       </div>
 
-      <div class="stats-grid">
-        <div class="stat-card"><h4>Total Rooms</h4><p id="stat-rooms">10</p></div>
-        <div class="stat-card" style="border-color:#16a34a;"><h4>Approved Bookings</h4><p id="stat-approved">0</p></div>
-        <div class="stat-card" style="border-color:#d97706;"><h4>Pending Requests</h4><p id="stat-pending">0</p></div>
-        <div class="stat-card" style="border-color:#7c3aed;"><h4>Total Active Slots</h4><p id="stat-total">0</p></div>
+      <div class="stats">
+        <div class="stat-box"><div>Total Rooms</div><strong id="st-rooms" style="font-size:20px;">0</strong></div>
+        <div class="stat-box" style="border-color:#16a34a;"><div>Approved</div><strong id="st-approved" style="font-size:20px;">0</strong></div>
+        <div class="stat-box" style="border-color:#d97706;"><div>Pending</div><strong id="st-pending" style="font-size:20px;">0</strong></div>
+        <div class="stat-box" style="border-color:#7c3aed;"><div>Total Slots</div><strong id="st-total" style="font-size:20px;">0</strong></div>
       </div>
 
-      <!-- User View -->
-      <div id="user-panel" class="hidden">
+      <!-- STUDENT PANEL -->
+      <div id="student-panel" class="hidden">
         <div class="card">
-          <h3>📅 Filter & Book a Room</h3>
-          <div class="grid-form">
+          <h3>📅 Book a University Room</h3>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:8px;">
             <div>
-              <label style="font-size:12px;">Type</label>
-              <select id="type-filter" onchange="filterRoomDropdown()">
-                <option value="All">All</option>
+              <label style="font-size:12px;">Filter Type</label>
+              <select id="user-type-filter" onchange="populateRoomSelect()">
+                <option value="All">All Types</option>
                 <option value="Classroom">Classroom</option>
                 <option value="Lab">Lab</option>
                 <option value="Seminar">Seminar</option>
               </select>
             </div>
-            <div><label style="font-size:12px;">Select Room</label><select id="room-select"></select></div>
-            <div><label style="font-size:12px;">Event / Purpose</label><input type="text" id="book-purpose" placeholder="e.g. Club Workshop" value="CSE Extra Class"></div>
+            <div><label style="font-size:12px;">Select Room</label><select id="book-room"></select></div>
+            <div><label style="font-size:12px;">Purpose</label><input type="text" id="book-purpose" value="CSE Extra Class"></div>
             <div><label style="font-size:12px;">Date</label><input type="date" id="book-date" value="2026-12-06"></div>
-            <div><label style="font-size:12px;">Start</label><input type="time" id="start-time" value="10:00"></div>
-            <div><label style="font-size:12px;">End</label><input type="time" id="end-time" value="11:00"></div>
+            <div><label style="font-size:12px;">Start Time</label><input type="time" id="book-start" value="10:00"></div>
+            <div><label style="font-size:12px;">End Time</label><input type="time" id="book-end" value="11:00"></div>
+          </div>
+          <button type="button" onclick="bookRoom()" style="margin-top:10px; width:160px;">Book Room</button>
+          <p id="book-msg" style="font-weight:bold; margin-top:8px;"></p>
+        </div>
+
+        <div class="card">
+          <h3>📌 My Bookings</h3>
+          <table>
+            <thead><tr><th>Room</th><th>Purpose</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="my-bookings"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>🏫 All Booked Rooms & Schedule</h3>
+          <table>
+            <thead><tr><th>Room</th><th>Purpose</th><th>Date</th><th>Time</th><th>Booked By</th><th>Status</th></tr></thead>
+            <tbody id="all-bookings"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ADMIN PANEL -->
+      <div id="admin-panel" class="hidden">
+        <div class="card">
+          <h3>➕ Add New Room (Admin RBAC)</h3>
+          <div style="display:grid; grid-template-columns: 2fr 1fr 1fr auto; gap:8px;">
+            <input type="text" id="new-room-name" placeholder="Room Name (e.g. Room 305)">
+            <select id="new-room-type">
+              <option value="Classroom">Classroom</option>
+              <option value="Lab">Lab</option>
+              <option value="Seminar">Seminar</option>
+            </select>
+            <input type="number" id="new-room-cap" value="50">
+            <button type="button" class="success btn-sm" onclick="addRoom()">+ Add Room</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>🛡️ Admin Panel - Manage Requests (RBAC Secured)</h3>
+          <table>
+            <thead><tr><th>User</th><th>Room</th><th>Purpose</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="admin-bookings"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let token = localStorage.getItem('token');
+    let user = JSON.parse(localStorage.getItem('user'));
+    let roomsData = [];
+
+    function showLogin() {
+      document.getElementById('tab-login').className = 'tab active';
+      document.getElementById('tab-register').className = 'tab';
