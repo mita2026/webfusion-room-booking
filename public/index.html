@@ -2,69 +2,160 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PU Room Booking System</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 900px; margin: 20px auto; padding: 0 15px; background: #f4f6f9; }
-    .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; }
-    input, select, button { padding: 8px; margin: 5px 0; border-radius: 4px; border: 1px solid #ccc; }
-    button { background: #0056b3; color: white; border: none; cursor: pointer; }
-    button:hover { background: #004494; }
-    .danger { background: #dc3545; }
-    .success { background: #28a745; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%); min-height: 100vh; margin: 0; padding: 20px; color: #333; }
+    .container { max-width: 950px; margin: 0 auto; }
+    .header-title { text-align: center; color: #1e3a8a; margin-bottom: 25px; }
+    
+    /* Advanced Auth Card */
+    .auth-card { max-width: 420px; margin: 30px auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+    .tabs { display: flex; border-bottom: 2px solid #e5e7eb; margin-bottom: 20px; }
+    .tab { flex: 1; text-align: center; padding: 10px; cursor: pointer; font-weight: 600; color: #6b7280; transition: 0.3s; }
+    .tab.active { color: #1d4ed8; border-bottom: 3px solid #1d4ed8; }
+    
+    .form-group { margin-bottom: 15px; position: relative; }
+    .form-group label { display: block; margin-bottom: 5px; font-size: 14px; font-weight: 600; color: #374151; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; outline: none; }
+    input:focus, select:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    
+    .toggle-pass { position: absolute; right: 12px; top: 34px; cursor: pointer; font-size: 13px; color: #2563eb; user-select: none; }
+    
+    button { width: 100%; padding: 11px; background: #1d4ed8; color: white; border: none; border-radius: 6px; font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    button:hover { background: #1e40af; }
+    button:disabled { background: #93c5fd; cursor: not-allowed; }
+    
+    .btn-sm { width: auto; padding: 7px 14px; font-size: 13px; }
+    .danger { background: #dc2626; }
+    .danger:hover { background: #b91c1c; }
+    .success { background: #16a34a; }
+    .success:hover { background: #15803d; }
+
+    /* Demo Quick Fill Buttons */
+    .demo-box { margin-top: 20px; padding-top: 15px; border-top: 1px dashed #d1d5db; text-align: center; }
+    .demo-box p { font-size: 12px; color: #6b7280; margin-bottom: 8px; }
+    .demo-btn { background: #f3f4f6; color: #1f2937; border: 1px solid #d1d5db; width: 48%; display: inline-block; font-size: 12px; padding: 6px; }
+    .demo-btn:hover { background: #e5e7eb; }
+
+    /* Alerts */
+    .alert { padding: 10px; border-radius: 6px; margin-top: 12px; font-size: 14px; text-align: center; display: none; }
+    .alert-error { background: #fee2e2; color: #b91c1c; border: 1px solid #f87171; }
+    .alert-success { background: #dcfce7; color: #15803d; border: 1px solid #4ade80; }
+
+    /* Dashboard Cards */
+    .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 20px; }
+    .grid-form { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 10px; align-items: end; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-    .hidden { display: none; }
+    th, td { border: 1px solid #e5e7eb; padding: 10px; text-align: left; font-size: 14px; }
+    th { background-color: #f8fafc; color: #1e293b; }
+    .hidden { display: none !important; }
+    .badge-approved { color: #16a34a; font-weight: bold; }
+    .badge-pending { color: #d97706; font-weight: bold; }
+    @media (max-width: 700px) { .grid-form { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <h2>Presidency University - Room Booking System</h2>
+  <div class="container">
+    <h2 class="header-title">🏛️ Presidency University - Room Booking System</h2>
 
-  <!-- Auth Section -->
-  <div id="auth-section" class="card">
-    <h3>Login / Register</h3>
-    <input type="text" id="name" placeholder="Name (For Register)">
-    <input type="email" id="email" placeholder="Email (e.g. admin@pu.edu.bd)">
-    <input type="password" id="password" placeholder="Password (123456)">
-    <button onclick="login()">Login</button>
-    <button onclick="register()" class="success">Register as Student</button>
-    <p id="auth-msg" style="color:red;"></p>
-  </div>
-
-  <!-- Dashboard Section -->
-  <div id="dashboard" class="hidden">
-    <div class="card">
-      <strong id="welcome-text"></strong>
-      <button onclick="logout()" class="danger" style="float:right;">Logout</button>
-    </div>
-
-    <!-- User View -->
-    <div id="user-panel" class="hidden">
-      <div class="card">
-        <h3>Request a Room Booking</h3>
-        <select id="room-select"></select>
-        <input type="date" id="book-date" value="2026-12-05">
-        <input type="time" id="start-time" value="10:00">
-        <input type="time" id="end-time" value="11:00">
-        <button onclick="requestBooking()">Book Room</button>
-        <p id="book-msg" style="font-weight:bold;"></p>
+    <!-- Advanced Auth Section -->
+    <div id="auth-section" class="auth-card">
+      <div class="tabs">
+        <div id="tab-login" class="tab active" onclick="switchTab('login')">Sign In</div>
+        <div id="tab-register" class="tab" onclick="switchTab('register')">Create Account</div>
       </div>
 
-      <div class="card">
-        <h3>My Bookings</h3>
+      <!-- Login Form -->
+      <div id="login-form">
+        <div class="form-group">
+          <label>University Email</label>
+          <input type="email" id="login-email" placeholder="e.g. rahim@pu.edu.bd">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="Enter password">
+          <span class="toggle-pass" onclick="togglePass('login-password', this)">Show</span>
+        </div>
+        <button id="login-btn" onclick="login()">Login to Dashboard</button>
+
+        <div class="demo-box">
+          <p>Quick Demo Credentials (One-Click Fill):</p>
+          <button class="demo-btn" onclick="fillDemo('admin@pu.edu.bd', '123456')">🔑 Admin Account</button>
+          <button class="demo-btn" onclick="fillDemo('rahim@pu.edu.bd', '123456')">🎓 Student Account</button>
+        </div>
+      </div>
+
+      <!-- Register Form -->
+      <div id="register-form" class="hidden">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="reg-name" placeholder="e.g. Mita Akter">
+        </div>
+        <div class="form-group">
+          <label>University Email</label>
+          <input type="email" id="reg-email" placeholder="e.g. mita@pu.edu.bd">
+        </div>
+        <div class="form-group">
+          <label>Create Password (Min 6 chars)</label>
+          <input type="password" id="reg-password" placeholder="Minimum 6 characters">
+          <span class="toggle-pass" onclick="togglePass('reg-password', this)">Show</span>
+        </div>
+        <button id="reg-btn" class="success" onclick="register()">Register as Student</button>
+      </div>
+
+      <div id="auth-alert" class="alert"></div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboard" class="hidden">
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <span id="welcome-text" style="font-size:16px; font-weight:bold; color:#1e3a8a;"></span>
+        </div>
+        <button onclick="logout()" class="danger btn-sm">Logout</button>
+      </div>
+
+      <!-- User View -->
+      <div id="user-panel" class="hidden">
+        <div class="card">
+          <h3>📅 Request a Room Booking</h3>
+          <div class="grid-form">
+            <div><label style="font-size:12px;">Select Room</label><select id="room-select"></select></div>
+            <div><label style="font-size:12px;">Date</label><input type="date" id="book-date" value="2026-12-06"></div>
+            <div><label style="font-size:12px;">Start Time</label><input type="time" id="start-time" value="10:00"></div>
+            <div><label style="font-size:12px;">End Time</label><input type="time" id="end-time" value="11:00"></div>
+            <button onclick="requestBooking()" style="height:40px;">Book Room</button>
+          </div>
+          <p id="book-msg" style="font-weight:bold; margin-top:10px;"></p>
+        </div>
+
+        <div class="card">
+          <h3>📌 My Bookings</h3>
+          <table>
+            <thead><tr><th>Room</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="my-bookings-list"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>🏫 All Booked Rooms & Schedule (Live Availability)</h3>
+          <table>
+            <thead><tr><th>Room</th><th>Date</th><th>Time</th><th>Booked By</th><th>Status</th></tr></thead>
+            <tbody id="all-bookings-list"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Admin View -->
+      <div id="admin-panel" class="hidden card">
+        <h3>🛡️ Admin Panel - Manage All Requests (RBAC Secured)</h3>
         <table>
-          <thead><tr><th>Room</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
-          <tbody id="my-bookings-list"></tbody>
+          <thead><tr><th>User</th><th>Room</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="admin-bookings-list"></tbody>
         </table>
       </div>
-    </div>
-
-    <!-- Admin View -->
-    <div id="admin-panel" class="hidden card">
-      <h3>Admin Panel - Manage All Requests (RBAC Secured)</h3>
-      <table>
-        <thead><tr><th>User</th><th>Room</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
-        <tbody id="admin-bookings-list"></tbody>
-      </table>
     </div>
   </div>
 
@@ -74,118 +165,46 @@
 
     if (token && currentUser) showDashboard();
 
+    function switchTab(tab) {
+      document.getElementById('auth-alert').style.display = 'none';
+      if (tab === 'login') {
+        document.getElementById('tab-login').classList.add('active');
+        document.getElementById('tab-register').classList.remove('active');
+        document.getElementById('login-form').classList.remove('hidden');
+        document.getElementById('register-form').classList.add('hidden');
+      } else {
+        document.getElementById('tab-register').classList.add('active');
+        document.getElementById('tab-login').classList.remove('active');
+        document.getElementById('register-form').classList.remove('hidden');
+        document.getElementById('login-form').classList.add('hidden');
+      }
+    }
+
+    function togglePass(inputId, el) {
+      const input = document.getElementById(inputId);
+      if (input.type === 'password') { input.type = 'text'; el.innerText = 'Hide'; }
+      else { input.type = 'password'; el.innerText = 'Show'; }
+    }
+
+    function fillDemo(email, pass) {
+      document.getElementById('login-email').value = email;
+      document.getElementById('login-password').value = pass;
+    }
+
+    function showAlert(msg, isError = true) {
+      const alertBox = document.getElementById('auth-alert');
+      alertBox.innerText = msg;
+      alertBox.className = isError ? 'alert alert-error' : 'alert alert-success';
+      alertBox.style.display = 'block';
+    }
+
     async function register() {
-      const name = document.getElementById('name').value;
-      const email = document.getElementById('email').value;
-      const password = document.getElementById('password').value;
-      const res = await fetch('/api/register', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password })
-      });
-      const data = await res.json();
-      alert(data.message);
-    }
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
 
-    async function login() {
-      const email = document.getElementById('email').value;
-      const password = document.getElementById('password').value;
-      const res = await fetch('/api/login', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        token = data.token; currentUser = data.user;
-        localStorage.setItem('token', token);
-        localStorage.setItem('user', JSON.stringify(currentUser));
-        showDashboard();
-      } else {
-        document.getElementById('auth-msg').innerText = data.message;
+      if (!name || !email || password.length < 6) {
+        return showAlert('Please enter name, valid email, and at least 6-character password.');
       }
-    }
 
-    function logout() {
-      localStorage.clear(); location.reload();
-    }
-
-    async function showDashboard() {
-      document.getElementById('auth-section').classList.add('hidden');
-      document.getElementById('dashboard').classList.remove('hidden');
-      document.getElementById('welcome-text').innerText = `Logged in as: ${currentUser.name} (${currentUser.role.toUpperCase()})`;
-
-      if (currentUser.role === 'admin') {
-        document.getElementById('admin-panel').classList.remove('hidden');
-        loadAdminBookings();
-      } else {
-        document.getElementById('user-panel').classList.remove('hidden');
-        loadRooms(); loadMyBookings();
-      }
-    }
-
-    async function loadRooms() {
-      const res = await fetch('/api/rooms');
-      const rooms = await res.json();
-      document.getElementById('room-select').innerHTML = rooms.map(r => 
-        `<option value="${r._id}">${r.name} (${r.type} - Cap: ${r.capacity})</option>`
-      ).join('');
-    }
-
-    async function requestBooking() {
-      const roomId = document.getElementById('room-select').value;
-      const date = document.getElementById('book-date').value;
-      const startTime = document.getElementById('start-time').value;
-      const endTime = document.getElementById('end-time').value;
-
-      const res = await fetch('/api/bookings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify({ roomId, date, startTime, endTime })
-      });
-      const data = await res.json();
-      const msgEl = document.getElementById('book-msg');
-      msgEl.style.color = res.ok ? 'green' : 'red';
-      msgEl.innerText = data.message;
-      if (res.ok) loadMyBookings();
-    }
-
-    async function loadMyBookings() {
-      const res = await fetch('/api/my-bookings', { headers: { 'Authorization': `Bearer ${token}` } });
-      const bookings = await res.json();
-      document.getElementById('my-bookings-list').innerHTML = bookings.map(b => `
-        <tr>
-          <td>${b.roomName}</td><td>${b.date}</td><td>${b.startTime} - ${b.endTime}</td><td>${b.status}</td>
-          <td><button class="danger" onclick="cancelBooking('${b._id}')">Cancel</button></td>
-        </tr>
-      `).join('');
-    }
-
-    async function cancelBooking(id) {
-      await fetch(`/api/bookings/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
-      loadMyBookings();
-    }
-
-    async function loadAdminBookings() {
-      const res = await fetch('/api/admin/bookings', { headers: { 'Authorization': `Bearer ${token}` } });
-      const bookings = await res.json();
-      document.getElementById('admin-bookings-list').innerHTML = bookings.map(b => `
-        <tr>
-          <td>${b.userName}</td><td>${b.roomName}</td><td>${b.date}</td><td>${b.startTime} - ${b.endTime}</td><td>${b.status}</td>
-          <td>
-            <button class="success" onclick="updateStatus('${b._id}', 'Approved')">Approve</button>
-            <button class="danger" onclick="updateStatus('${b._id}', 'Rejected')">Reject</button>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    async function updateStatus(id, status) {
-      await fetch(`/api/admin/bookings/${id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify({ status })
-      });
-      loadAdminBookings();
-    }
-  </script>
-</body>
-</html>
+      const btn = document.getElementById('reg-btn');
