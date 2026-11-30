@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PU Room Booking System</title>
   <style>
-    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
     body { background: #e8f0fe; margin: 0; padding: 20px; color: #333; }
     .container { max-width: 1050px; margin: 0 auto; }
     h2 { text-align: center; color: #1e3a8a; margin-bottom: 5px; }
@@ -85,7 +85,7 @@
               <option value="Seminar">Seminar</option>
             </select>
           </div>
-          <div id="room-list" class="room-cards">Loading rooms...</div>
+          <div id="room-list" class="room-cards"></div>
         </div>
       </div>
 
@@ -106,7 +106,7 @@
       </div>
 
       <div class="stats">
-        <div class="stat-box"><div>Total Rooms</div><strong id="st-rooms" style="font-size:20px;">0</strong></div>
+        <div class="stat-box"><div>Total Rooms</div><strong id="st-rooms" style="font-size:20px;">10</strong></div>
         <div class="stat-box" style="border-color:#16a34a;"><div>Approved</div><strong id="st-approved" style="font-size:20px;">0</strong></div>
         <div class="stat-box" style="border-color:#d97706;"><div>Pending</div><strong id="st-pending" style="font-size:20px;">0</strong></div>
         <div class="stat-box" style="border-color:#7c3aed;"><div>Total Slots</div><strong id="st-total" style="font-size:20px;">0</strong></div>
@@ -181,10 +181,8 @@
   </div>
 
   <script>
-    let token = localStorage.getItem('token');
-    let user = JSON.parse(localStorage.getItem('user'));
-    let roomsData = [];
-
-    function showLogin() {
-      document.getElementById('tab-login').className = 'tab active';
-      document.getElementById('tab-register').className = 'tab';
+    const defaultRooms = [
+      { _id: 'r1', name: 'Room 101', type: 'Classroom', capacity: 50 },
+      { _id: 'r2', name: 'Room 102', type: 'Classroom', capacity: 50 },
+      { _id: 'r3', name: 'Room 201', type: 'Classroom', capacity: 60 },
+      { _id: 'r4', name: 'Room 202', type: 'Classroom', capacity: 60 },
