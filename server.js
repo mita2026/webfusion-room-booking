@@ -52,47 +52,55 @@ const Booking = mongoose.model('Booking', bookingSchema);
 async function seedDatabase() {
   try {
     const roomCount = await Room.countDocuments();
-    if (roomCount > 0) return;
-
-    const hashedPassword = await bcrypt.hash('123456', 10);
-
-    const users = await User.insertMany([
-      { name: 'Admin Staff', email: 'admin@pu.edu.bd', password: hashedPassword, role: 'admin' },
-      { name: 'Rahim Student', email: 'rahim@pu.edu.bd', password: hashedPassword, role: 'user' },
-      { name: 'Karim Club', email: 'karim@pu.edu.bd', password: hashedPassword, role: 'user' }
-    ]);
-
-    const rooms = await Room.insertMany([
-      { name: 'Room 101', type: 'Classroom', capacity: 50 },
-      { name: 'Room 102', type: 'Classroom', capacity: 50 },
-      { name: 'Room 201', type: 'Classroom', capacity: 60 },
-      { name: 'Room 202', type: 'Classroom', capacity: 60 },
-      { name: 'CSE Lab 1', type: 'Lab', capacity: 40 },
-      { name: 'CSE Lab 2', type: 'Lab', capacity: 40 },
-      { name: 'Networking Lab', type: 'Lab', capacity: 35 },
-      { name: 'AI & Robotics Lab', type: 'Lab', capacity: 30 },
-      { name: 'Auditorium 401', type: 'Seminar', capacity: 150 },
-      { name: 'Mini Seminar Hall', type: 'Seminar', capacity: 80 }
-    ]);
-
-    const purposes = ['CSE Extra Class', 'Programming Contest Prep', 'Robotics Workshop', 'Club General Meeting', 'Thesis Defense'];
-    const bookingsData = [];
-    for (let i = 0; i < 15; i++) {
-      const selectedUser = users[(i % 2) + 1];
-      bookingsData.push({
-        userId: selectedUser._id,
-        userName: selectedUser.name,
-        roomId: rooms[i % 10]._id,
-        roomName: rooms[i % 10].name,
-        purpose: purposes[i % purposes.length],
-        date: '2026-12-05',
-        startTime: `${10 + (i % 5)}:00`,
-        endTime: `${11 + (i % 5)}:00`,
-        status: i % 2 === 0 ? 'Approved' : 'Pending'
-      });
+    if (roomCount === 0) {
+      await Room.insertMany([
+        { name: 'Room 101', type: 'Classroom', capacity: 50 },
+        { name: 'Room 102', type: 'Classroom', capacity: 50 },
+        { name: 'Room 201', type: 'Classroom', capacity: 60 },
+        { name: 'Room 202', type: 'Classroom', capacity: 60 },
+        { name: 'CSE Lab 1', type: 'Lab', capacity: 40 },
+        { name: 'CSE Lab 2', type: 'Lab', capacity: 40 },
+        { name: 'Networking Lab', type: 'Lab', capacity: 35 },
+        { name: 'AI & Robotics Lab', type: 'Lab', capacity: 30 },
+        { name: 'Auditorium 401', type: 'Seminar', capacity: 150 },
+        { name: 'Mini Seminar Hall', type: 'Seminar', capacity: 80 }
+      ]);
     }
-    await Booking.insertMany(bookingsData);
-    console.log('Seed data inserted successfully!');
+
+    const userCount = await User.countDocuments();
+    if (userCount === 0) {
+      const hashedPassword = await bcrypt.hash('123456', 10);
+      await User.insertMany([
+        { name: 'Admin Staff', email: 'admin@pu.edu.bd', password: hashedPassword, role: 'admin' },
+        { name: 'Rahim Student', email: 'rahim@pu.edu.bd', password: hashedPassword, role: 'user' },
+        { name: 'Karim Club', email: 'karim@pu.edu.bd', password: hashedPassword, role: 'user' }
+      ]);
+    }
+
+    const bookingCount = await Booking.countDocuments();
+    if (bookingCount === 0) {
+      const allUsers = await User.find({ role: 'user' });
+      const allRooms = await Room.find();
+      const purposes = ['CSE Extra Class', 'Programming Contest Prep', 'Robotics Workshop', 'Club General Meeting', 'Thesis Defense'];
+      const bookingsData = [];
+      for (let i = 0; i < 15; i++) {
+        const u = allUsers[i % allUsers.length];
+        const r = allRooms[i % allRooms.length];
+        bookingsData.push({
+          userId: u._id,
+          userName: u.name,
+          roomId: r._id,
+          roomName: r.name,
+          purpose: purposes[i % purposes.length],
+          date: '2026-12-06',
+          startTime: `${10 + (i % 5)}:00`,
+          endTime: `${11 + (i % 5)}:00`,
+          status: i % 2 === 0 ? 'Approved' : 'Pending'
+        });
+      }
+      await Booking.insertMany(bookingsData);
+    }
+    console.log('Database verified & seeded!');
   } catch (err) {
     console.error('Seed Error:', err);
   }
@@ -143,7 +151,6 @@ app.get('/api/rooms', async (req, res) => {
   res.json(rooms);
 });
 
-// মেন্টর ফিচার: অ্যাডমিন নতুন রুম যোগ করতে পারবেন (RBAC Protected)
 app.post('/api/admin/rooms', authenticate, isAdmin, async (req, res) => {
   const { name, type, capacity } = req.body;
   const room = await Room.create({ name, type, capacity });
