@@ -86,12 +86,12 @@
               <input type="password" id="login-password" placeholder="Enter password">
               <span class="toggle-pass" onclick="togglePass('login-password', this)">Show</span>
             </div>
-            <button onclick="login()">Login to Book / Manage</button>
+            <button type="button" onclick="login()">Login to Book / Manage</button>
 
             <div class="demo-box">
               <p>Quick Demo Credentials (One-Click Fill):</p>
-              <button class="demo-btn" onclick="fillDemo('admin@pu.edu.bd', '123456')">🔑 Admin Login</button>
-              <button class="demo-btn" onclick="fillDemo('rahim@pu.edu.bd', '123456')">🎓 Student Login</button>
+              <button type="button" class="demo-btn" onclick="fillDemo('admin@pu.edu.bd', '123456')">🔑 Admin Login</button>
+              <button type="button" class="demo-btn" onclick="fillDemo('rahim@pu.edu.bd', '123456')">🎓 Student Login</button>
             </div>
           </div>
 
@@ -109,7 +109,7 @@
               <input type="password" id="reg-password" placeholder="Minimum 6 characters">
               <span class="toggle-pass" onclick="togglePass('reg-password', this)">Show</span>
             </div>
-            <button class="success" onclick="register()">Register as Student</button>
+            <button type="button" class="success" onclick="register()">Register as Student</button>
           </div>
           <div id="auth-alert" class="alert"></div>
         </div>
@@ -141,7 +141,7 @@
     <div id="dashboard" class="hidden">
       <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
         <span id="welcome-text" style="font-size:16px; font-weight:bold; color:#1e3a8a;"></span>
-        <button onclick="logout()" class="danger btn-sm">Logout</button>
+        <button type="button" onclick="logout()" class="danger btn-sm">Logout</button>
       </div>
 
       <div class="stats-grid">
@@ -170,4 +170,3 @@
             <div><label style="font-size:12px;">Date</label><input type="date" id="book-date" value="2026-12-06"></div>
             <div><label style="font-size:12px;">Start</label><input type="time" id="start-time" value="10:00"></div>
             <div><label style="font-size:12px;">End</label><input type="time" id="end-time" value="11:00"></div>
-            <button onclick="requestBooking()" style="height:38px;">Book</button>
