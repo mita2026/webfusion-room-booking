@@ -1,7 +1,6 @@
 {
-  "name": "university-room-booking",
+  "name": "pu-room-booking",
   "version": "1.0.0",
-  "description": "WebFusion 2026 University Room Booking System",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
