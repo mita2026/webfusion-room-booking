@@ -38,6 +38,7 @@ const bookingSchema = new mongoose.Schema({
   userName: String,
   roomId: { type: mongoose.Schema.Types.ObjectId, ref: 'Room' },
   roomName: String,
+  purpose: { type: String, default: 'Academic Session' },
   date: String,
   startTime: String,
   endTime: String,
@@ -50,8 +51,8 @@ const Booking = mongoose.model('Booking', bookingSchema);
 
 async function seedDatabase() {
   try {
-    const userCount = await User.countDocuments();
-    if (userCount > 0) return;
+    const roomCount = await Room.countDocuments();
+    if (roomCount > 0) return;
 
     const hashedPassword = await bcrypt.hash('123456', 10);
 
@@ -74,6 +75,7 @@ async function seedDatabase() {
       { name: 'Mini Seminar Hall', type: 'Seminar', capacity: 80 }
     ]);
 
+    const purposes = ['CSE Extra Class', 'Programming Contest Prep', 'Robotics Workshop', 'Club General Meeting', 'Thesis Defense'];
     const bookingsData = [];
     for (let i = 0; i < 15; i++) {
       const selectedUser = users[(i % 2) + 1];
@@ -82,6 +84,7 @@ async function seedDatabase() {
         userName: selectedUser.name,
         roomId: rooms[i % 10]._id,
         roomName: rooms[i % 10].name,
+        purpose: purposes[i % purposes.length],
         date: '2026-12-05',
         startTime: `${10 + (i % 5)}:00`,
         endTime: `${11 + (i % 5)}:00`,
@@ -97,7 +100,7 @@ async function seedDatabase() {
 
 const authenticate = (req, res, next) => {
   const authHeader = req.headers.authorization;
-  const token = authHeader && authHeader.split(' ')[1];
+  const token = authHeader && authHeader.split(' ');
   if (!token) return res.status(401).json({ message: 'Unauthorized: No token' });
   try {
     req.user = jwt.verify(token, JWT_SECRET);
@@ -140,14 +143,20 @@ app.get('/api/rooms', async (req, res) => {
   res.json(rooms);
 });
 
-// পাবলিক রুট: গেস্ট ও ইউজার সবাই লগইন ছাড়াই বুকিং শিডিউল দেখতে পারবে
+// মেন্টর ফিচার: অ্যাডমিন নতুন রুম যোগ করতে পারবেন (RBAC Protected)
+app.post('/api/admin/rooms', authenticate, isAdmin, async (req, res) => {
+  const { name, type, capacity } = req.body;
+  const room = await Room.create({ name, type, capacity });
+  res.json({ message: 'New Room Added!', room });
+});
+
 app.get('/api/public-bookings', async (req, res) => {
-  const bookings = await Booking.find({ status: { $ne: 'Rejected' } }).select('roomName date startTime endTime status userName');
+  const bookings = await Booking.find({ status: { $ne: 'Rejected' } }).select('roomName purpose date startTime endTime status userName');
   res.json(bookings);
 });
 
 app.post('/api/bookings', authenticate, async (req, res) => {
-  const { roomId, date, startTime, endTime } = req.body;
+  const { roomId, purpose, date, startTime, endTime } = req.body;
   if (startTime >= endTime) return res.status(400).json({ message: 'End time must be after start time' });
 
   const overlap = await Booking.findOne({
@@ -169,6 +178,7 @@ app.post('/api/bookings', authenticate, async (req, res) => {
     userName: req.user.name,
     roomId,
     roomName: room.name,
+    purpose: purpose || 'Academic Session',
     date,
     startTime,
     endTime
