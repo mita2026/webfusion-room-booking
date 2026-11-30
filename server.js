@@ -83,37 +83,22 @@ async function seedDatabase() {
       const rooms = await Room.find();
       const purposes = ['CSE Extra Class', 'Programming Contest', 'Robotics Workshop', 'Club Meeting', 'Thesis Defense'];
       
-      let idx = 0;
-      for (const r of rooms) {
+      for (let i = 0; i < 15; i++) {
+        const r = rooms.at(i % rooms.length);
         await Booking.create({
           userId: student._id,
-          userName: student.name,
+          userName: i % 2 === 0 ? 'Rahim Student' : 'Karim Club',
           roomId: r._id,
           roomName: r.name,
-          purpose: purposes.at(idx % 5),
+          purpose: purposes.at(i % purposes.length),
           date: '2026-12-06',
-          startTime: '10:00',
-          endTime: '11:00',
-          status: idx % 2 === 0 ? 'Approved' : 'Pending'
-        });
-        idx++;
-      }
-      for (let j = 0; j < 5; j++) {
-        const r = rooms.at(j);
-        await Booking.create({
-          userId: student._id,
-          userName: 'Karim Club',
-          roomId: r._id,
-          roomName: r.name,
-          purpose: 'Seminar Prep',
-          date: '2026-12-07',
-          startTime: '14:00',
-          endTime: '15:00',
-          status: 'Approved'
+          startTime: `${10 + (i % 6)}:00`,
+          endTime: `${11 + (i % 6)}:00`,
+          status: i % 2 === 0 ? 'Approved' : 'Pending'
         });
       }
     }
-    console.log('Seed verified successfully!');
+    console.log('Seed data verified!');
   } catch (err) {
     console.error('Seed Error:', err);
   }
@@ -150,13 +135,17 @@ app.post('/api/register', async (req, res) => {
 });
 
 app.post('/api/login', async (req, res) => {
-  const { email, password } = req.body;
-  const user = await User.findOne({ email });
-  if (!user || !(await bcrypt.compare(password, user.password))) {
-    return res.status(401).json({ message: 'Invalid credentials' });
+  try {
+    const { email, password } = req.body;
+    const user = await User.findOne({ email });
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      return res.status(401).json({ message: 'Invalid email or password' });
+    }
+    const token = jwt.sign({ id: user._id, name: user.name, role: user.role }, JWT_SECRET, { expiresIn: '1d' });
+    res.json({ token, user: { id: user._id, name: user.name, role: user.role } });
+  } catch (err) {
+    res.status(500).json({ message: 'Server error during login' });
   }
-  const token = jwt.sign({ id: user._id, name: user.name, role: user.role }, JWT_SECRET, { expiresIn: '1d' });
-  res.json({ token, user: { id: user._id, name: user.name, role: user.role } });
 });
 
 app.get('/api/rooms', async (req, res) => {
